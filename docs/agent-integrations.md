@@ -19,3 +19,23 @@ Each host selects groups through `fleet.agents.mcp.groups`. The shared group app
 ## Account settings
 
 Codex disables apps in its user settings and system requirements. Claude Code disables web connectors and plugin sync. These settings cover the managed clients. The generated file checks cannot confirm the tools a signed-in session receives from its host.
+
+## Run a review
+
+Run `roborev review --wait HEAD` for a single review in any repository. The fleet default is Codex. A repository can choose a different reviewer with `review_agent` in `.roborev.toml`.
+
+To start automatic reviews in a clone, run `roborev-enroll` there. After the next eligible commit, run `roborev-enroll --verify`. The command checks that Roborev queued exactly one automatic review for the current commit and reports its reviewer.
+
+Enrollment stops if Git uses a custom hooks directory or an existing hook would conflict. If your hook manager supports repository-specific commands, add `roborev post-commit` once to this repository's post-commit hook. Check the job with `roborev job list`. The enrollment verifier expects the hook that Roborev installs itself.
+
+## Check a server
+
+Both servers start T3 Code and Roborev as user services at boot. Run `systemctl --user status t3code roborev` as Curtis to inspect them. Both listen on loopback. Use an SSH tunnel over the tailnet for remote access. Run `t3 pair` in a private terminal when you need a pairing link.
+
+T3 Code includes OpenCode as an optional provider. The fleet configures no MCP servers for OpenCode.
+
+## Update the tools
+
+The flake lockfile pins Claude Code, Codex, Antigravity CLI, Grok and T3 Code through Numtide. The [local packages](../packages) pin Roborev, Vercel and Playwright separately. When updating one of those packages, change its version and source hashes together. The package build checks the installed version.
+
+The MacBook and office-server include the AWS CLI and Session Manager plugin. The MacBook also includes the Vercel and Playwright CLIs.
