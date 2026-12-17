@@ -36,7 +36,8 @@
     };
     extraConfigLuaPre = ''
       vim.opt.isfname:append("@-@")
-      if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or vim.fn.has("clipboard") == 0 then
+      local console = vim.fn.has("linux") == 1 and not vim.env.WAYLAND_DISPLAY
+          if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or console then
         local osc52 = require("vim.ui.clipboard.osc52")
         local function paste()
           return vim.fn.getreg('"', 1, true), vim.fn.getregtype('"')
