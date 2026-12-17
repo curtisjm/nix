@@ -39,3 +39,5 @@ Before the first Mac activation, inspect the existing jobs with `sudo launchctl 
 3. Confirm that the preview leaves project roots alone, including direnv environments and build results.
 
 Only run `just clean` when you intend to remove old generations and collect unused store paths. A rollback cannot recover deleted generations.
+
+On the Mac, inspect `/var/log/nh-clean.err` for errors from the weekly job.

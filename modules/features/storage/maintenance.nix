@@ -28,6 +28,7 @@ in
         "all"
       ]
       ++ retention;
+      StandardErrorPath = "/var/log/nh-clean.err";
       EnvironmentVariables.PATH = "/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin";
       StartCalendarInterval = [
         {
