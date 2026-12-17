@@ -19,6 +19,8 @@ Press Space in normal mode to see the available shortcuts. The project root is t
 
 The [formatting rules](../modules/features/neovim/formatting.nix) look for formatter settings inside the repository. For example, adding `rustfmt.toml` enables formatting on save. A project with only `Cargo.toml` keeps your whitespace until you press Space cf.
 
+Ruff needs a `[format]` section in its own file or `[tool.ruff.format]` in `pyproject.toml`. Taplo needs `[formatting]`. Lint settings alone leave formatting manual.
+
 ## Copy text from a server
 
 Select text and press Space y. Over SSH, Neovim sends the selection to the local terminal using OSC 52. The terminal must allow clipboard writes. Use the terminal's paste shortcut to send local text back to the server.

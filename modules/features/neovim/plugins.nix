@@ -8,7 +8,8 @@
       extraPackagesAfter = [
         pkgs.fd
         pkgs.ripgrep
-      ];
+      ]
+      ++ pkgs.lib.optional pkgs.stdenv.isLinux pkgs.wl-clipboard;
       plugins = {
         web-devicons.enable = true;
         gitsigns.enable = true;
