@@ -4,9 +4,12 @@ let
 in
 {
   flake.modules = {
-    nixos.development = profile;
+    nixos.development = profile // {
+      imports = [ self.modules.nixos.shell ];
+    };
     darwin.development = profile;
     homeManager.development = {
+      imports = [ self.modules.homeManager.shell ];
       programs.git.enable = true;
     };
   };
