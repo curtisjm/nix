@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 let
   home = {
     useGlobalPkgs = true;
@@ -9,6 +9,7 @@ in
   flake.modules.nixos.base = {
     imports = [
       inputs.home-manager.nixosModules.home-manager
+      self.modules.nixos.maintenance
       inputs.impermanence.nixosModules.impermanence
     ];
     boot.loader.systemd-boot.enable = true;
@@ -33,7 +34,10 @@ in
   };
 
   flake.modules.darwin.base = {
-    imports = [ inputs.home-manager.darwinModules.home-manager ];
+    imports = [
+      inputs.home-manager.darwinModules.home-manager
+      self.modules.darwin.maintenance
+    ];
     nix.enable = false;
     users.users.curtis.home = "/Users/curtis";
     system.primaryUser = "curtis";

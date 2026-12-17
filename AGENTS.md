@@ -29,3 +29,15 @@ On the Mac, run the following command.
 ```sh
 nix build --no-link .#checks.aarch64-darwin.home-mbp
 ```
+
+## Preview weekly cleanup
+
+Before the first Mac activation, inspect the existing jobs with `sudo launchctl print system`. Identify any Nix cleanup schedule, including jobs that the current Nix installer manages. Resolve duplicate schedules before enabling the fleet job.
+
+1. Run `nh clean all --keep 5 --no-gcroots --dry` on the target machine.
+2. Check that the preview preserves the current generation and at least five generations per profile where available.
+3. Confirm that the preview leaves project roots alone, including direnv environments and build results.
+
+Only run `just clean` when you intend to remove old generations and collect unused store paths. A rollback cannot recover deleted generations.
+
+On the Mac, inspect `/var/log/nh-clean.err` for errors from the weekly job.
