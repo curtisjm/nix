@@ -5,19 +5,15 @@
       config,
       pkgs,
       fleetMcpServers,
-      lib,
       ...
     }:
     let
       cfg = config.programs.antigravity-cli;
       # Neither Slack nor Vercel lists Antigravity CLI as a supported OAuth client.
-      supported = removeAttrs fleetMcpServers [
+      servers = removeAttrs fleetMcpServers [
         "slack"
         "vercel"
       ];
-      servers = lib.mapAttrs (
-        _: server: if server ? url then { serverUrl = server.url; } else server
-      ) supported;
     in
     {
       programs.antigravity-cli = {

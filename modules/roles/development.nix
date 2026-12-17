@@ -1,6 +1,9 @@
 { self, ... }:
 let
-  profile.home-manager.users.curtis.imports = [ self.modules.homeManager.development ];
+  profile.home-manager.users.curtis.imports = [
+    self.modules.homeManager.development
+    self.modules.homeManager.agents
+  ];
 in
 {
   flake.modules = {
@@ -9,10 +12,7 @@ in
     };
     darwin.development = profile;
     homeManager.development = {
-      imports = [
-        self.modules.homeManager.shell
-        self.modules.homeManager.agents
-      ];
+      imports = [ self.modules.homeManager.shell ];
       programs.git.enable = true;
     };
   };
