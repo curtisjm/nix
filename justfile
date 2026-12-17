@@ -24,3 +24,6 @@ check-host host:
 
 update:
     nix flake update
+
+clean:
+    nh clean all --keep 5 --no-gcroots
