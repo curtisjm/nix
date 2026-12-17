@@ -12,18 +12,22 @@ in
       password = config.users.users.curtis.hashedPasswordFile;
     in
     {
-      system.preSwitchChecks.account = lib.mkIf (password == null) ''
-        echo "Enroll the encrypted password for curtis before switching to an ephemeral root." >&2
-        exit 1
-      '';
-      system.activationScripts.users.text = lib.mkIf (password != null) (
-        lib.mkBefore ''
-          if ! test -s ${lib.escapeShellArg password}; then
-            echo "Missing or empty password file for curtis. Refusing to update accounts." >&2
-            exit 1
-          fi
-        ''
-      );
+      system = {
+        stateVersion = "26.11";
+        preSwitchChecks.account =
+          if password == null then
+            ''
+              echo "Enroll the encrypted password for curtis before switching to an ephemeral root." >&2
+              exit 1
+            ''
+          else
+            ''
+              if ! test -s ${lib.escapeShellArg password}; then
+                echo "Missing or empty password file for curtis. Refusing to switch." >&2
+                exit 1
+              fi
+            '';
+      };
       imports = [
         inputs.home-manager.nixosModules.home-manager
         self.modules.nixos.maintenance
@@ -45,7 +49,6 @@ in
       home-manager = home // {
         users.curtis.home.stateVersion = "26.11";
       };
-      system.stateVersion = "26.11";
     };
 
   flake.modules.darwin.base = {
