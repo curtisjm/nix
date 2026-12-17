@@ -41,3 +41,11 @@ Before the first Mac activation, inspect the existing jobs with `sudo launchctl 
 Only run `just clean` when you intend to remove old generations and collect unused store paths. A rollback cannot recover deleted generations.
 
 On the Mac, inspect `/var/log/nh-clean.err` for errors from the weekly job.
+
+## Review dependency updates
+
+Open **Actions → Update fleet inputs** to run the Sunday update early. Choose `main`. Enter space-separated names from the flake inputs or leave the field blank for all inputs.
+
+Each run starts from `main` and replaces the proposal on `automation/flake-lock`. Keep manual changes on a separate branch. The workflow needs permission to create pull requests under **Settings → Actions → General → Workflow permissions**.
+
+Read the verification link in the pull request. The update workflow checks the proposed commit on both platforms before it posts the report. GitHub can also ask for approval to repeat those checks on the bot's pull request. Check the revision before merging. Deploy each host separately.
