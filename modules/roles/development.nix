@@ -12,6 +12,7 @@ in
       imports = [
         self.modules.homeManager.shell
         self.modules.homeManager.developmentTools
+        self.modules.homeManager.neovim
       ];
       programs.git.enable = true;
     };
