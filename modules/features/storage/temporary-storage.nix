@@ -8,8 +8,6 @@
       nix.settings.build-dir = "/nix/var/nix/builds";
       systemd.services.nix-daemon.unitConfig.RequiresMountsFor = [ "/nix/var/nix/builds" ];
 
-      # systemd supplies 10d for /tmp and 30d for /var/tmp. Reapply sticky
-      # modes to mounted filesystems and age only the scratch job directory.
       systemd.tmpfiles.rules = [
         "z /tmp 1777 root root -"
         "z /var/tmp 1777 root root -"

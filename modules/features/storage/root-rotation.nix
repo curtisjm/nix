@@ -58,7 +58,6 @@
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnCalendar = "daily";
-          # A clean root also resets systemd's last-run timestamp.
           OnBootSec = "5min";
         };
       };

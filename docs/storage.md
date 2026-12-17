@@ -15,6 +15,10 @@
 3. On the ThinkPad, measure RAM and peak swap usage. Reserve disk swap for both existing use and a future hibernation image. Zram has higher priority. Hibernation stays disabled until encrypted resume and signed boot pass hardware tests.
 4. Measure free space and inode use with `df -h` and `df -i` during concurrent jobs. Choose a scratch size that handles both peaks. Review the resulting layout and confirm backups before any destructive step.
 
+## Before switching
+
+The Linux pre-switch check refuses activation until the account has a password file. A password set with `passwd` disappears at reboot. Provision the encrypted host secret before installation and verify interactive sudo after two reboots. A successful system build alone does not establish that you can log in.
+
 ## What survives a reboot
 
 All three machines keep `/home`, `/nix`, `/persist`, `/var/log`, `/tmp`, `/var/tmp` and `/scratch` outside the root reset. Temporary files still expire. On the ThinkPad, Btrfs subvolumes share free space. On servers, files left on the tmpfs root consume memory until removed or rebooted.

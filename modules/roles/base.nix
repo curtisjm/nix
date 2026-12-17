@@ -6,7 +6,11 @@ let
   };
 in
 {
-  flake.modules.nixos.base = {
+  flake.modules.nixos.base = { config, lib, ... }: {
+    system.preSwitchChecks.account = lib.mkIf (config.users.users.curtis.hashedPasswordFile == null) ''
+      echo "Enroll the encrypted password for curtis before switching to an ephemeral root." >&2
+      exit 1
+    '';
     imports = [
       inputs.home-manager.nixosModules.home-manager
       self.modules.nixos.maintenance
