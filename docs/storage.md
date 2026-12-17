@@ -17,7 +17,11 @@
 
 ## Before switching
 
-The Linux pre-switch check refuses activation unless the configuration sets `users.users.curtis.hashedPasswordFile`. It requires a persistent SOPS identity and rejects an empty password file. The first activation creates the decrypted file, so the check allows it to be absent. Verify decryption separately before installation. A password set with `passwd` disappears at reboot. Provision the encrypted host secret before installation and verify interactive sudo after two reboots. A successful system build alone does not establish that you can log in.
+Each Linux host reads its encrypted `curtis-password-hash` from `secrets/hosts/<hostname>.yaml`. SOPS decrypts it before account creation using the root-only identity at `/persist/var/lib/sops-nix/key.txt`. Change the encrypted hash to rotate the password. A local `passwd` change disappears on reboot.
+
+The switch check requires the host file and a nonempty identity. It rejects an empty password file but permits an absent one because first activation creates it. Verify decryption separately before installation. Test interactive sudo after two reboots.
+
+The Mac keeps its existing accounts. Its dedicated SOPS identity lives at `/var/db/sops-nix/key.txt`. Both platforms disable SSH key imports for age and GnuPG.
 
 ## What survives a reboot
 
