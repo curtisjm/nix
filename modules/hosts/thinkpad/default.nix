@@ -13,6 +13,11 @@ in
   };
 
   flake.modules.nixos.thinkpad = {
+    home-manager.users.curtis.fleet.agents.mcp.groups = [
+      "shared"
+      "work"
+      "personal"
+    ];
     networking.hostName = "thinkpad";
     imports = [ ./_hardware/configuration.nix ];
   };

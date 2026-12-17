@@ -1,6 +1,9 @@
 { self, ... }:
 let
-  profile.home-manager.users.curtis.imports = [ self.modules.homeManager.development ];
+  profile.home-manager.users.curtis.imports = [
+    self.modules.homeManager.development
+    self.modules.homeManager.agents
+  ];
 in
 {
   flake.modules = {
