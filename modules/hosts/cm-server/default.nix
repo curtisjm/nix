@@ -15,6 +15,5 @@ in
   flake.modules.nixos.cm-server = {
     networking.hostName = "cm-server";
     imports = [ ./_hardware/configuration.nix ];
-    services.qemuGuest.enable = true;
   };
 }

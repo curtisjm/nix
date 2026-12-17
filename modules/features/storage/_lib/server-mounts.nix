@@ -14,11 +14,6 @@ in
         "size=4G"
       ];
     };
-    "/boot" = {
-      device = "/dev/disk/by-label/ESP";
-      fsType = "vfat";
-      options = [ "umask=0077" ];
-    };
     "/nix" = disk "nix";
     "/home" = disk "home";
     "/persist" = (disk "persist") // {

@@ -7,7 +7,16 @@ let
 in
 {
   flake.modules.nixos.base = {
-    imports = [ inputs.home-manager.nixosModules.home-manager ];
+    imports = [
+      inputs.home-manager.nixosModules.home-manager
+      inputs.impermanence.nixosModules.impermanence
+    ];
+    boot.loader.systemd-boot.enable = true;
+    fileSystems."/boot" = {
+      device = "/dev/disk/by-label/ESP";
+      fsType = "vfat";
+      options = [ "umask=0077" ];
+    };
     nix.settings.experimental-features = [
       "nix-command"
       "flakes"
