@@ -17,7 +17,7 @@
 
 ## Before switching
 
-The Linux pre-switch check refuses activation until the account has a password file. A password set with `passwd` disappears at reboot. Provision the encrypted host secret before installation and verify interactive sudo after two reboots. A successful system build alone does not establish that you can log in.
+The Linux pre-switch check refuses activation unless the configuration sets `users.users.curtis.hashedPasswordFile`. Activation stops before updating users if that file is missing or empty. A password set with `passwd` disappears at reboot. Provision the encrypted host secret before installation and verify interactive sudo after two reboots. A successful system build alone does not establish that you can log in.
 
 ## What survives a reboot
 
