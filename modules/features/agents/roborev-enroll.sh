@@ -39,7 +39,6 @@ if [[ ${1-} == --verify ]]; then
 fi
 
 if ! installed; then
-  # init also installs companion hooks and can append to existing shell scripts.
   for name in post-commit post-rewrite pre-push; do
     path=$hooks/$name
     [[ ! -e $path && ! -L $path ]] || fail "Existing hook at $path. No hooks changed. Use 'roborev post-commit' once from your hook manager."
