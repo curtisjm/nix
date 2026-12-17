@@ -1,0 +1,62 @@
+set -euo pipefail
+export HOME="$TMPDIR/home"
+mkdir -p "$HOME" "$TMPDIR/unrelated"
+cd "$TMPDIR/unrelated"
+
+tree="$HOME/.local/share/agents"
+clients=(.claude/skills .codex/skills .gemini/config/skills)
+for client in "${clients[@]}"; do
+    mkdir -p "$HOME/$client/unmanaged"
+    echo keep > "$HOME/$client/unmanaged/SKILL.md"
+done
+
+conflict="$HOME/.claude/skills/personal"
+mkdir -p "$conflict"
+echo mine > "$conflict/other"
+if "$first/install" "$first" "" >log 2>&1; then
+    echo "Home Manager accepted an unmanaged skill" >&2
+    exit 1
+fi
+grep -F "$conflict" log
+test "$(cat "$conflict/other")" = mine
+test ! -e "$tree"
+rm "$conflict/other"
+rmdir "$conflict"
+
+check_generation() {
+    local revision=$1 generation=$2 client root
+    local PATH="$generation/home-path/bin:$PATH"
+    test "$(gate)" = "$revision"
+    test "$(gate)" = "$("$tree/bin/gate")"
+    test ! -e "$HOME/dev/skills"
+    test ! -e "$HOME/.agents/skills/personal"
+    test ! -e "$HOME/.grok/skills/personal"
+    for client in "${clients[@]}"; do
+        test "$(cat "$HOME/$client/unmanaged/SKILL.md")" = keep
+    done
+    for root in "$tree/skills" "${clients[@]/#/$HOME/}"; do
+        test "$root/personal" -ef "$tree/skills/personal"
+        test "$(tail -1 "$root/personal/SKILL.md")" = "$revision"
+        test "$(cat "$root/personal/templates/example")" = "$revision"
+        test ! -e "$root/sibling"
+        if [[ $revision == first ]]; then
+            test "$root/selected" -ef "$tree/skills/selected"
+            grep -qx "name: selected" "$root/selected/SKILL.md"
+            test "$(cat "$root/selected/references/example")" = "selected resource"
+        else
+            test ! -e "$root/selected"
+            test ! -L "$root/selected"
+        fi
+    done
+}
+
+"$first/install" "$first" ""
+check_generation first "$first"
+grep -Fx 'Use gate.' "$tree/instructions/shared.md"
+grep -Fx 'Find a template.' "$tree/definitions/locator/prompt.md"
+grep -Fx 'Run the personal skill.' "$tree/WORKFLOW.md"
+"$second/install" "$second" "$first"
+check_generation second "$second"
+test ! -e "$tree/WORKFLOW.md"
+"$first/install" "$first" "$second"
+check_generation first "$first"

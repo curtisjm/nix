@@ -1,0 +1,83 @@
+#!/bin/sh
+set -eu
+[ $# -gt 0 ] || { echo "usage: check-skill skills/<name> ..." >&2; exit 2; }
+tab=$(printf '\t')
+
+refs() {
+  awk '
+    /^[ \t]*(```|~~~)/ { fence = !fence; next }
+    fence { next }
+    {
+      line = $0
+      s = line
+      while (match(s, /the `[^`]+` skill/)) {
+        t = substr(s, RSTART + 5, RLENGTH - 12); print "skill\t" t
+        s = substr(s, RSTART + RLENGTH)
+      }
+      s = line
+      while (match(s, /~\/\.local\/share\/agents\/skills\/[^\/` )]+\/SKILL\.md/)) {
+        split(substr(s, RSTART, RLENGTH), parts, "/"); print "skill\t" parts[6]
+        s = substr(s, RSTART + RLENGTH)
+      }
+      gsub(/``[^`]+``/, "", line)
+      s = line
+      while (match(s, /`[^`]+`/)) {
+        print "code\t" substr(s, RSTART + 1, RLENGTH - 2)
+        s = substr(s, RSTART + RLENGTH)
+      }
+      gsub(/`[^`]*`/, "", line)
+      while (match(line, /\]\([^)]*\)/)) {
+        print "link\t" substr(line, RSTART + 2, RLENGTH - 3)
+        line = substr(line, RSTART + RLENGTH)
+      }
+    }' "$1" | sort -u
+}
+
+check() {
+  for dir in "$@"; do
+    dir=${dir%/}
+    name=$(basename "$dir")
+    root=$(cd "$dir/../.." && pwd)
+    skill="$dir/SKILL.md"
+    if [ ! -f "$skill" ]; then
+      echo "$dir: missing SKILL.md"
+      continue
+    fi
+
+    front=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
+    fname=$(printf '%s\n' "$front" | sed -n 's/^name:[ \t]*//p' | sed 's/^["'\'']//; s/["'\'']$//')
+    fdesc=$(printf '%s\n' "$front" | sed -n 's/^description:[ \t]*//p' | sed 's/^["'\'']//; s/["'\'']$//')
+    [ "$fname" = "$name" ] || echo "$skill: frontmatter name \"$fname\" does not match directory \"$name\""
+    [ -n "$fdesc" ] || echo "$skill: frontmatter description is empty"
+
+    find -H "$dir" -name '*.md' | sort | while read -r md; do
+      here=$(dirname "$md")
+      refs "$md" | while IFS="$tab" read -r kind tok; do
+        case $kind in
+          skill)
+            case $tok in *[\<\{]*) continue ;; esac
+            [ -d "$root/skills/$tok" ] || echo "$md: references missing skill \"$tok\""
+            ;;
+          link)
+            tok=${tok%%#*}
+            case $tok in ''|*:*|[\{\</~]*) continue ;; esac
+            case $tok in */*|*.*) ;; *) continue ;; esac
+            [ -e "$here/$tok" ] || echo "$md: broken link \"$tok\""
+            ;;
+          code)
+            case $tok in *[[:space:]]*|*[{}\<\>*\$:#\(\)]*|[/~]*) continue ;; esac
+            case $tok in */*.*) ;; *) continue ;; esac
+            case ${tok##*/} in *.*) ;; *) continue ;; esac
+            [ -e "$here/$tok" ] || [ -e "$dir/$tok" ] || [ -e "$root/$tok" ] ||
+              echo "$md: missing path \"$tok\""
+            ;;
+        esac
+      done
+    done
+  done
+}
+
+out=$(check "$@")
+[ -z "$out" ] && exit 0
+printf '%s\n' "$out"
+exit 1

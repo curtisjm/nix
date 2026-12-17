@@ -39,3 +39,11 @@ T3 Code includes OpenCode as an optional provider. The fleet configures no MCP s
 The flake lockfile pins Claude Code, Codex, Antigravity CLI, Grok and T3 Code through Numtide. The [local packages](../packages) pin Roborev, Vercel and Playwright separately. When updating one of those packages, change its version and source hashes together. The package build checks the installed version.
 
 The MacBook and office-server include the AWS CLI and Session Manager plugin. The MacBook also includes the Vercel and Playwright CLIs.
+
+## Change a shared skill
+
+Add a directory under `agents/skills` with a matching name in `SKILL.md`. Keep its references and templates beside it. For an unmodified upstream skill, add the directory name to the [explicit selections](../modules/features/agents/skills.nix) and record its [source](../agents/provenance.md). Missing directories and duplicate names fail evaluation.
+
+Home Manager installs the resource tree at `~/.local/share/agents`. Claude Code and Grok share the Claude skill directory. Codex and Antigravity use their own discovery paths. Home Manager owns individual entries and leaves unrelated entries alone. Inspect conflicting files before moving them aside.
+
+Changing Git branches leaves active skills unchanged. Activate the new system generation to use the edited skills. Rolling the system back restores the previous collection.
