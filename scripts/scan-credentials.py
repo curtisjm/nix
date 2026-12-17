@@ -99,6 +99,7 @@ def valid_secret(path):
         return False
 
 
+AGE_IDENTITY = re.compile(rb"AGE-SECRET-KEY-(?:PQ-)?1[0-9A-Z]{20,}", re.IGNORECASE)
 INLINE_HASH = re.compile(
     rb"""(?i)\b(?:(?:initial)?hashedPassword|password[-_]?hash)\b["']?\s*[:=](?!\s*\{)"""
 )
@@ -114,6 +115,8 @@ def scan(mode, root):
     for path, regular, data in files(mode):
         if path == Path(".gitleaksignore"):
             return "Repository-wide Gitleaks exclusions are disabled"
+        if AGE_IDENTITY.search(data):
+            return f"{str(path)!a} contains an age private key"
         target = snapshot / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

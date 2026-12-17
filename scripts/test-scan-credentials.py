@@ -23,7 +23,7 @@ def check(mode, blocked):
     output = result.stdout + result.stderr
     if result.returncode != int(blocked) or (blocked and b"scan blocked" not in output):
         raise AssertionError(f"{mode}: expected blocked={blocked} for {case}")
-    if marker in output or b"A" * 36 in output:
+    if marker in output or b"A" * 36 in output or private_line in output:
         raise AssertionError(f"{mode}: leaked synthetic value for {case}")
 
 
@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as home:
     os.chdir(repo)
     run("git", "init", "-q")
     identity = run("age-keygen", "-pq")
+    private_line = identity.splitlines()[-1]
     recipient = run("age-keygen", "-y", data=identity).strip()
     name = b"curtis-password-hash"
     plain = name + b": " + marker + b"\n"
@@ -66,6 +67,7 @@ with tempfile.TemporaryDirectory() as home:
     skill = Path("agents/skills/example skill/SKILL.md")
     skill.parent.mkdir(parents=True)
     for case, path, data in [
+        ("hybrid age identity", Path("backup.txt"), private_line),
         ("skill credential", skill, b"api_key = " + marker),
         ("low entropy token", skill, b"ghp_" + b"A" * 36),
         ("scanner exclusions", Path(".gitleaksignore"), b"sample.txt:generic-api-key:1"),
