@@ -11,6 +11,11 @@ if [[ -n ${BASE:-} ]]; then
   files=$(git diff --no-renames --name-only "$BASE"...HEAD)
 fi
 
+if [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/features/(neovim|development)/|scripts/build-affected$)' <<< "$files"; then
+  system=$(nix eval --impure --raw --expr builtins.currentSystem)
+  nix build --no-link --no-update-lock-file ".#checks.$system.neovim" ".#checks.$system.neovim-workflow"
+fi
+
 for host in "${hosts[@]}"; do
   if [[ -n ${BASE:-} ]]; then
     changed=false

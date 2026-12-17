@@ -23,6 +23,7 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 
 ## Further reading
 
+- [Navigate and format code in Neovim](docs/neovim.md)
 - [How projects select their toolchains](docs/adr/0003-project-toolchains.md)
 - [How to check a change](AGENTS.md)
 - [Why hosts select named modules](docs/adr/0001-host-selection.md)
