@@ -10,11 +10,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
+    llm-agents.url = "github:numtide/llm-agents.nix";
     matt-skills = {
       url = "github:mattpocock/skills";
       flake = false;
     };
-    llm-agents.url = "github:numtide/llm-agents.nix";
     impermanence = {
       url = "github:nix-community/impermanence";
       inputs.nixpkgs.follows = "nixpkgs";
