@@ -46,6 +46,22 @@ jobs:
           git push --force-with-lease="refs/heads/$BRANCH:$old" origin "HEAD:refs/heads/$BRANCH"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  current:
+    needs: update
+    if: needs.update.outputs.revision == '' && !inputs.names
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh api "repos/$GITHUB_REPOSITORY/pulls?base=main&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" \
+            --jq 'map(select(.user.login == "github-actions[bot]")) | .[0].number // empty')
+          if [[ -n $number ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -f state=closed
+          fi
+
   verify:
     needs: update
     if: needs.update.outputs.revision != ''
@@ -84,7 +100,7 @@ jobs:
             echo "[Fleet checks]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) finished with status $RESULT."
             echo
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-              --jq '.jobs[] | select(.name | startswith("verify")) | "- \(.name) · \(.conclusion)", (.steps[] | select(.conclusion == "failure" or .conclusion == "skipped") | "  - \(.name) · \(.conclusion)")'
+              --jq '.jobs[] | select(.name | startswith("verify")) | "- \(.name) · \(.conclusion)", (.steps[] | select(.conclusion == "failure" or (.conclusion == "skipped" and .name == "Build affected systems")) | "  - \(.name) · \(.conclusion)")'
           } | tee "$GITHUB_STEP_SUMMARY" > "$RUNNER_TEMP/body"
           number=$(gh pr list --base main --head "$BRANCH" --json number --jq '.[0].number // empty')
           if [[ -n $number ]]; then
