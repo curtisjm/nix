@@ -1,0 +1,10 @@
+.DS_Store
+.roborev/
+CLAUDE.md
+.direnv/
+result
+result-*
+.env
+.env.*
+*.pem
+*.key
