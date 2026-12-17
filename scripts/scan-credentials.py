@@ -7,7 +7,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    sys.exit("Credential scan requires PyYAML. Enter nix develop before editing files.")
 
 
 def git(*args):
