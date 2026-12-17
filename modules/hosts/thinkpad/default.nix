@@ -1,0 +1,19 @@
+{ inputs, self, ... }:
+let
+  inherit (self.modules) nixos;
+in
+{
+  flake.nixosConfigurations.thinkpad = inputs.nixpkgs.lib.nixosSystem {
+    modules = [
+      nixos.base
+      nixos.development
+      nixos.workstation
+      nixos.thinkpad
+    ];
+  };
+
+  flake.modules.nixos.thinkpad = {
+    networking.hostName = "thinkpad";
+    imports = [ ./_hardware/configuration.nix ];
+  };
+}

@@ -1,0 +1,28 @@
+# Nix fleet
+
+This flake defines three NixOS machines and one Mac. Each host selects its roles and activates its Home Manager configuration with the system.
+
+**The configurations are under construction.** Disk layouts, credentials, and remote access are incomplete. Do not install or activate this revision.
+
+## Machines
+
+| Host | Platform | Role |
+| --- | --- | --- |
+| [thinkpad](modules/hosts/thinkpad/default.nix) | x86_64 Linux | Laptop workstation |
+| [mbp](modules/hosts/mbp/default.nix) | Apple silicon | macOS workstation with an existing Nix daemon |
+| [cm-server](modules/hosts/cm-server/default.nix) | x86_64 Linux | Office development server in a Proxmox VM |
+| [home-server](modules/hosts/home-server/default.nix) | x86_64 Linux, provisional | Home development server pending hardware inventory |
+
+## Module structure
+
+[flake.nix](flake.nix) loads every Nix module under [modules](modules) through import-tree. A path component that starts with an underscore excludes the file from discovery. Each Linux host imports its own hardware files directly.
+
+[Roles](modules/roles) group settings that machines share. A host lists its roles in its system constructor. Both server hosts select `remote-server`. Only `cm-server` enables the QEMU guest agent.
+
+[Home Manager checks](modules/checks/home.nix) expose each user's activation package on the matching platform. The check builds the same package the system activates.
+
+## Further reading
+
+- [How to check a change](AGENTS.md)
+- [Why hosts select named modules](docs/adr/0001-host-selection.md)
+- [Why Home Manager runs with the system](docs/adr/0002-integrated-home.md)
