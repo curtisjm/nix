@@ -68,6 +68,7 @@ with tempfile.TemporaryDirectory() as home:
     for case, path, data in [
         ("skill credential", skill, b"api_key = " + marker),
         ("low entropy token", skill, b"ghp_" + b"A" * 36),
+        ("scanner exclusions", Path(".gitleaksignore"), b"sample.txt:generic-api-key:1"),
         ("Wi-Fi hash", Path("wifi.conf"), b"password=" + b"hash:" + b"a" * 32),
         ("plaintext file", Path("secrets/plain.txt"), marker),
         ("plaintext YAML", host, plain),

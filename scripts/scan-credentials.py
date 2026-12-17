@@ -112,6 +112,8 @@ def scan(mode, root):
     snapshot = root / "snapshot"
     snapshot.mkdir()
     for path, regular, data in files(mode):
+        if path == Path(".gitleaksignore"):
+            return "Repository-wide Gitleaks exclusions are disabled"
         target = snapshot / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
