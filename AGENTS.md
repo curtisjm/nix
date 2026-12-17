@@ -1,13 +1,20 @@
 # Check a fleet change
 
-Keep private keys, credentials, and local account data outside this public repository. Do not switch a system or deploy to verify a change.
+Keep private keys, credentials, and local account data outside this public repository. Do not activate or deploy a system to verify a change.
+
+## Prepare the checkout
+
+1. Start `nix develop` in a clean checkout before you edit files. Nix can copy tracked files to the store during evaluation.
+2. Run `git config --get core.hooksPath`. If Git prints a path, keep the existing hook configuration and run the staged scan manually.
+3. If Git uses the default hooks directory and no pre-commit hook exists, run `ln -s "$PWD/scripts/pre-commit" "$(git rev-parse --git-path hooks)/pre-commit"`.
+
+## Verify changes
 
 1. Open the affected host under `modules/hosts`. Follow its imports into `modules/roles`.
-2. Stage new files by name so the flake can see them.
-3. Run `git ls-files -z '*.nix' | xargs -0 nix fmt -- --check`.
-4. Run `nix flake check --all-systems --no-build` to evaluate both platforms.
-5. Evaluate the Mac system explicitly with `nix eval --raw .#darwinConfigurations.mbp.system.drvPath`.
-6. For user changes, build the affected Home Manager package on its native platform.
+2. Stage new files by name. Run `python3 scripts/scan-credentials.py staged` before you commit.
+3. Run `just check` in the development shell. It scans the working tree and evaluates all hosts without activation.
+4. Run `just check-host thinkpad` for a single system derivation. Substitute another host name as needed.
+5. For user changes, build the affected Home Manager package on its native platform.
 
 ## Build a user environment
 

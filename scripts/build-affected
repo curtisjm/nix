@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $(uname -s) == Darwin ]]; then
+  hosts=(mbp)
+else
+  hosts=(thinkpad cm-server home-server)
+fi
+
+if [[ -n ${BASE:-} ]]; then
+  files=$(git diff --name-only "$BASE"...HEAD)
+fi
+
+for host in "${hosts[@]}"; do
+  if [[ -n ${BASE:-} ]]; then
+    changed=false
+    while IFS= read -r path; do
+      case "$path" in
+        modules/hosts/"$host"/*) changed=true ;;
+        modules/hosts/*|docs/*|README.md|AGENTS.md) continue ;;
+        *) changed=true ;;
+      esac
+    done <<< "$files"
+    if [[ $changed == false ]]; then
+      echo "Skipped $host. No system inputs changed."
+      continue
+    fi
+  fi
+
+  if [[ $host == mbp ]]; then
+    target=darwinConfigurations.mbp.system
+  else
+    target="nixosConfigurations.$host.config.system.build.toplevel"
+  fi
+  nix build --no-link --no-update-lock-file --print-out-paths ".#$target"
+done

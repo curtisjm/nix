@@ -1,0 +1,31 @@
+name: Check fleet
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - name: Evaluate host configurations
+        if: runner.os == 'Linux'
+        run: |
+          nix develop --no-update-lock-file --command just check
+      - name: Build affected systems
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/build-affected
