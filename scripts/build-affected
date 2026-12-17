@@ -4,11 +4,11 @@ set -euo pipefail
 if [[ $(uname -s) == Darwin ]]; then
   hosts=(mbp)
 else
-  hosts=(thinkpad cm-server home-server)
+  hosts=(thinkpad office-server home-server)
 fi
 
 if [[ -n ${BASE:-} ]]; then
-  files=$(git diff --name-only "$BASE"...HEAD)
+  files=$(git diff --no-renames --name-only "$BASE"...HEAD)
 fi
 
 for host in "${hosts[@]}"; do

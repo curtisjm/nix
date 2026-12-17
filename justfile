@@ -17,7 +17,7 @@ check-host host:
     set -eu
     case {{quote(host)}} in
         mbp) output=darwinConfigurations.mbp.system ;;
-        thinkpad|cm-server|home-server) output=nixosConfigurations.{{quote(host)}}.config.system.build.toplevel ;;
+        thinkpad|office-server|home-server) output=nixosConfigurations.{{quote(host)}}.config.system.build.toplevel ;;
         *) echo "Unknown host" >&2; exit 1 ;;
     esac
     nix eval --raw ".#$output.drvPath"

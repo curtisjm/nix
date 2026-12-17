@@ -18,7 +18,7 @@ Keep private keys, credentials, and local account data outside this public repos
 
 ## Build a user environment
 
-On Linux, replace `thinkpad` with `cm-server` or `home-server` to check a server.
+On Linux, replace `thinkpad` with `office-server` or `home-server` to check a server.
 
 ```sh
 nix build --no-link .#checks.x86_64-linux.home-thinkpad
