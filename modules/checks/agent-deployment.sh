@@ -60,3 +60,20 @@ check_generation second "$second"
 test ! -e "$tree/WORKFLOW.md"
 "$first/install" "$first" "$second"
 check_generation first "$first"
+
+"$resources/bin/check-skill" "$resources"/skills/*
+mkdir -p sample/skills/example
+cat >sample/skills/example/SKILL.md <<'SKILL'
+---
+name: mismatch
+description: Test the checker.
+---
+[Missing](missing.md)
+See `~/.local/share/agents/skills/unavailable/SKILL.md`.
+SKILL
+if "$resources/bin/check-skill" sample/skills/example >errors; then
+    exit 1
+fi
+grep -F 'frontmatter name "mismatch"' errors
+grep -F 'broken link "missing.md"' errors
+grep -F 'references missing skill "unavailable"' errors

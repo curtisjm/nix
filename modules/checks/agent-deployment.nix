@@ -1,8 +1,18 @@
-{ inputs, lib, ... }:
+{
+  inputs,
+  lib,
+  self,
+  ...
+}:
 {
   perSystem =
     { pkgs, ... }:
     let
+      host =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          self.darwinConfigurations.mbp
+        else
+          self.nixosConfigurations.office-server;
       fixtures = ./_agent-fixtures;
       vendor = {
         root = "${fixtures}/vendor";
@@ -47,8 +57,6 @@
           };
           inherit (home) config;
         in
-        # Only run Home Manager's file operations inside the build's private HOME.
-        # Leave profile switching, services and every other activation step out.
         pkgs.linkFarm "agent-generation" {
           inherit (config) home-files;
           home-path = config.home.path;
@@ -110,6 +118,7 @@
               pkgs.diffutils
               pkgs.findutils
             ];
+            resources = host.config.home-manager.users.curtis.home.file.".local/share/agents".source;
             first = generation (fixtures + "/first") { inherit vendor; };
             second = generation (fixtures + "/second") { };
           }

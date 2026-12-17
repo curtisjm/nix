@@ -31,7 +31,6 @@ in
     file = {
       ".local/share/agents".source = tree;
     }
-    # Grok also reads Claude's skills. A second set under .agents or .grok would duplicate them.
     // entries "${config.programs.claude-code.configDir}/skills"
     # T3's isolated Antigravity profile shares this directory with the CLI.
     // entries ".gemini/config/skills";
