@@ -26,3 +26,5 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 - [How to check a change](AGENTS.md)
 - [Why hosts select named modules](docs/adr/0001-host-selection.md)
 - [Why Home Manager runs with the system](docs/adr/0002-integrated-home.md)
+- [Agent integrations by machine](docs/agent-integrations.md)
+- [Why machines select integrations](docs/adr/0004-machine-integrations.md)

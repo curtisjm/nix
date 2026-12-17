@@ -9,7 +9,10 @@ in
     };
     darwin.development = profile;
     homeManager.development = {
-      imports = [ self.modules.homeManager.shell ];
+      imports = [
+        self.modules.homeManager.shell
+        self.modules.homeManager.agents
+      ];
       programs.git.enable = true;
     };
   };
