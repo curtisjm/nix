@@ -41,3 +41,26 @@ Before the first Mac activation, inspect the existing jobs with `sudo launchctl 
 Only run `just clean` when you intend to remove old generations and collect unused store paths. A rollback cannot recover deleted generations.
 
 On the Mac, inspect `/var/log/nh-clean.err` for errors from the weekly job.
+
+## Recover a file from a retired ThinkPad root
+
+Mount the Btrfs top level read-only in a private directory. The names under `old_roots` start with the retirement time in Unix seconds.
+
+```sh
+top=$(sudo mktemp -d /run/inspect-root.XXXXXX)
+device=$(findmnt -n -o SOURCE --nofsroot /)
+sudo mount -t btrfs -o ro,subvolid=5 "$device" "$top"
+sudo ls -1 "$top/old_roots"
+```
+
+Choose the timestamp and UUID from the listing. Replace the example paths with the file you need.
+
+```sh
+previous="$top/old_roots/TIMESTAMP-UUID"
+sudo diff -u "$previous/etc/example.conf" /etc/example.conf
+sudo install -m 0600 -o "$USER" "$previous/etc/example.conf" "$HOME/recovered.conf"
+sudo umount "$top"
+sudo rmdir "$top"
+```
+
+Review the recovered copy before restoring it. If the file belongs to a service, declare its persistence and permissions in that service's module. Keep private data out of Git. Test the root reset with `nix build --no-link -L .#checks.x86_64-linux.storage` on Linux.

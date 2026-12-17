@@ -16,6 +16,10 @@ if [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/features/(neovim
   nix build --no-link --no-update-lock-file ".#checks.$system.neovim" ".#checks.$system.neovim-workflow"
 fi
 
+if [[ $(uname -s) == Linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/(features/storage/|hosts/[^/]+/_hardware/|checks/storage.nix|roles/(base|remote-server).nix)|scripts/build-affected$)' <<< "$files"; }; then
+  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.storage
+fi
+
 for host in "${hosts[@]}"; do
   if [[ -n ${BASE:-} ]]; then
     changed=false

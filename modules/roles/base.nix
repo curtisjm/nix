@@ -11,13 +11,11 @@ in
       inputs.home-manager.nixosModules.home-manager
       self.modules.nixos.maintenance
       inputs.impermanence.nixosModules.impermanence
+      self.modules.nixos.impermanence
+      self.modules.nixos.temporary-storage
+      self.modules.nixos.storage-monitoring
     ];
     boot.loader.systemd-boot.enable = true;
-    fileSystems."/boot" = {
-      device = "/dev/disk/by-label/ESP";
-      fsType = "vfat";
-      options = [ "umask=0077" ];
-    };
     nix.settings.experimental-features = [
       "nix-command"
       "flakes"
