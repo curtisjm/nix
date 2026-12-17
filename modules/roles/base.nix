@@ -22,8 +22,12 @@ in
             ''
           else
             ''
-              if ! test -s ${lib.escapeShellArg password}; then
-                echo "Missing or empty password file for curtis. Refusing to switch." >&2
+              if ! test -s /persist/var/lib/sops-nix/key.txt; then
+                echo "Missing persistent SOPS identity. Refusing to switch." >&2
+                exit 1
+              fi
+              if test -e ${lib.escapeShellArg password} && ! test -s ${lib.escapeShellArg password}; then
+                echo "Empty password file for curtis. Refusing to switch." >&2
                 exit 1
               fi
             '';

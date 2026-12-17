@@ -17,7 +17,7 @@
 
 ## Before switching
 
-The Linux pre-switch check refuses activation unless the configuration sets `users.users.curtis.hashedPasswordFile`. The check also requires the existing password file to contain data. It cannot verify the next generation’s decryption or protect first boot. A password set with `passwd` disappears at reboot. Provision the encrypted host secret before installation and verify interactive sudo after two reboots. A successful system build alone does not establish that you can log in.
+The Linux pre-switch check refuses activation unless the configuration sets `users.users.curtis.hashedPasswordFile`. It requires a persistent SOPS identity and rejects an empty password file. The first activation creates the decrypted file, so the check allows it to be absent. Verify decryption separately before installation. A password set with `passwd` disappears at reboot. Provision the encrypted host secret before installation and verify interactive sudo after two reboots. A successful system build alone does not establish that you can log in.
 
 ## What survives a reboot
 
