@@ -18,7 +18,7 @@ Run `python3 scripts/provision.py HOST STAGE --disk BY_ID`. For a server, append
 
 1. **format** — Check the printed host, disk and commit before typing the confirmation. Disko mounts the new filesystems under `/mnt`. The helper creates the persistent identities there and prints their public values.
 2. **verify** — Derive both values independently at the console with the commands below. Append `--ssh SHA256:FINGERPRINT --age RECIPIENT` to this and subsequent stages. The SSH fingerprint here belongs to the installed system. Keep using the installer fingerprint for `--installer`.
-3. On the trusted laptop, [enroll the recipient](secrets.md), encrypt the host's `curtis-password-hash`, update affected ciphertext and [enroll a peer](ssh.md) for server access. Commit these changes. Use that exact revision on the controller or local installer. Verify offline recovery separately.
+3. On the trusted laptop, [enroll the recipient](secrets.md), encrypt the host's `curtis-password-hash`, update affected ciphertext and [enroll a peer](ssh.md) for server access. Commit these changes. Use that exact revision on the controller or local installer. Verify the recovery key separately.
 4. **install** — The helper checks committed recipients and target decryption before asking for confirmation. Servers reboot automatically. Reboot the ThinkPad from the console. Retain recovery access until two reboots preserve identity, interactive sudo, SSH and expected persistent data.
 
 Run these commands as root on the installer with the pinned age package available.
