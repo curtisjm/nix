@@ -17,6 +17,10 @@ if [[ -n ${BASE:-} ]]; then
   files=$(git diff --no-renames --name-only "$BASE"...HEAD)
 fi
 
+if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/features/desktop/|modules/checks/web-apps\.nix$|scripts/build-affected$)' <<< "$files"; }; then
+  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.web-apps
+fi
+
 nix build --no-link --no-update-lock-file ".#checks.$system.deploy-schema"
 if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/deployment/|modules/checks/deploy-vm\.nix$|justfile$|scripts/(build-affected|test-deploy)$)' <<< "$files"; }; then
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.deploy-activate .#checks.x86_64-linux.deploy-vm

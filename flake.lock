@@ -1,5 +1,49 @@
 {
   "nodes": {
+    "browser-helium": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797519174,
+        "narHash": "sha256-Udxm9R4F2FGZHZj6xGcEOGFhpZh9qHBOAFd82Um/tmY=",
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "rev": "81975f35db51b9eada15fa515158d01dc06310d5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "type": "github"
+      }
+    },
+    "browser-zen": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797297913,
+        "narHash": "sha256-ZGPSamuinjc4Yjn+0Ai1LQ4h8jsZdImJJ9UvVilYiLo=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "e249e8772f90aaa8b0d7ee44e34ac06ff7c16c95",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "ref": "beta",
+        "repo": "zen-browser-flake",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -352,6 +396,8 @@
     },
     "root": {
       "inputs": {
+        "browser-helium": "browser-helium",
+        "browser-zen": "browser-zen",
         "cursor-plugins": "cursor-plugins",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
