@@ -70,6 +70,7 @@ check_instructions() {
     grok inspect --json | jq -e --arg path "$HOME/.grok/AGENTS.md" '
         [.projectInstructions[] | select(.scope == "global" and (.disabled | not)) | .path] == [$path]
         and ([.mcpServers[] | select(.disabled | not) | .name] == ["linear"])
+        and ([.mcpServers[] | select(.disabled) | .name] | sort == ["asana", "vercel"])
     '
 }
 
