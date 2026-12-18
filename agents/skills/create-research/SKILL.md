@@ -22,7 +22,7 @@ The launch message names `{TASKDIR}`. Read `{TASKDIR}/research-questions.md` and
 
 Read the YAML frontmatter of `{TASKDIR}/task.md` (for `repos` and `linear_project`) and set its `phase: research`.
 
-For research, use the questions and the task frontmatter. Read and append to `## Decisions` when revising or recording a path choice. You may transfer the complete task file for the required sync. Exclude `## Goal`, `## Source`, `## Scope notes` and unrelated task files from research unless the user explicitly requests them.
+For research, use the questions and the task frontmatter. Read and append to `## Decisions` when revising or recording a path choice. You may transfer the complete task file for the required sync. Exclude `## Goal`, `## Source`, `## Scope notes` and unrelated task files from both initial and follow-up research, even after sync, unless the user explicitly requests them.
 
 If `{TASKDIR}/research.md` already exists, this run revises it: read it FULLY, then process the user's feedback (this thread and any `## Decisions` added to `task.md` since) — spawn sub-agents for additional research, make corrections in place, keep the same frontmatter and format — and continue from step 7.
 
