@@ -7,7 +7,9 @@ ln -s "$catalog" "$HOME/.local/share/fleet/themes"
 cp -rL --no-preserve=mode "$configFiles" "$XDG_CONFIG_HOME"
 sed -i "s|$account|$HOME|g" "$XDG_CONFIG_HOME"/{hypr/fleet.lua,noctalia/fleet.toml}
 noctalia --version
-for theme in tokyo-night-moon everforest; do
+for entry in "$catalog"/*; do
+  [[ -d $entry ]] || continue
+  theme=${entry##*/}
   for transparent in true false; do
     images=("$catalog/$theme/$transparent"/*)
     ln -sfnT "${images[0]}" "$HOME/.local/state/fleet/current"
