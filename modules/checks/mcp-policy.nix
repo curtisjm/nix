@@ -21,6 +21,7 @@
           inherit (hm.fleet.agents.mcp) groups include exclude;
           requirements = host.config.environment.etc."codex/requirements.toml".source;
           codex = source ".codex/config.toml";
+          grok = source ".grok/config.toml";
           claudeSettings = source "${claude}/settings.json";
           claudePlugin = source "${claude}/skills/claude-code-home-manager";
           antigravity = source ".gemini/config/mcp_config.json";

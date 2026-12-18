@@ -4,6 +4,7 @@ mkdir -p "$HOME" "$TMPDIR/unrelated"
 cd "$TMPDIR/unrelated"
 
 tree="$HOME/.local/share/agents"
+echo '{"mcpServers":{"asana":{"url":"https://example.invalid"}}}' > "$HOME/.claude.json"
 clients=(.claude/skills .codex/skills .gemini/config/skills)
 for client in "${clients[@]}"; do
     mkdir -p "$HOME/$client/unmanaged"
@@ -66,6 +67,7 @@ check_instructions() {
     test ! -e "$HOME/.gemini/config/GEMINI.md"
     grok inspect --json | jq -e --arg path "$HOME/.grok/AGENTS.md" '
         [.projectInstructions[] | select(.scope == "global" and (.disabled | not)) | .path] == [$path]
+        and ([.mcpServers[] | select(.disabled | not) | .name] == ["linear"])
     '
 }
 

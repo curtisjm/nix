@@ -31,6 +31,10 @@ def check(host, files):
     assert requirements["features"]["apps"] is False, f"{host} permits Codex apps"
     codex = tomllib.loads(Path(files["codex"]).read_text())
     assert codex["features"]["apps"] is False, f"{host} enabled Codex apps"
+    grok = tomllib.loads(Path(files["grok"]).read_text())
+    assert grok["compat"]["claude"]["agents"] is False
+    for vendor in ("claude", "cursor"):
+        assert grok["compat"][vendor]["mcps"] is False, f"{host} Grok imports {vendor} servers"
     claude = read_json(files["claudeSettings"])
     assert claude["disableClaudeAiConnectors"] is True, f"{host} enabled Claude connectors"
     assert claude["syncClaudeAiPlugins"] is False, f"{host} enabled Claude plugin sync"
@@ -40,11 +44,13 @@ def check(host, files):
     servers = {
         "Claude": read_json(manifest)["mcpServers"] if manifest and manifest.exists() else {},
         "Codex": codex.get("mcp_servers", {}),
+        "Grok": grok.get("mcp_servers", {}),
         "Antigravity": read_json(files["antigravity"])["mcpServers"] if files["antigravity"] else {},
     }
     expected = {
         "Claude": selected,
         "Codex": selected - {"slack"},
+        "Grok": selected - {"slack"},
         "Antigravity": selected - {"slack", "vercel"},
     }
     for client, entries in servers.items():

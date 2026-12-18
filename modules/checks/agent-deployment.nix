@@ -36,6 +36,8 @@
           home = inputs.home-manager.lib.homeManagerConfiguration {
             inherit pkgs;
             modules = [
+              self.modules.homeManager.grok
+              { _module.args.fleetMcpServers = import ../features/agents/mcp/_shared.nix; }
               (import ../features/agents/_instructions.nix instructions)
               (import ../features/agents/_resources.nix { inherit root upstreams; })
               {
