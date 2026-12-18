@@ -1,6 +1,6 @@
 ---
 name: setup-worktree
-description: Create the task's worktree(s) under {TASKDIR}/repos from fresh origin/main and run repo setup. Quick path only; the orchestrator makes item worktrees itself.
+description: Create the task's worktree(s) under {TASKDIR}/repos from the latest remote default branch and run repo setup. Quick path only; the orchestrator makes item worktrees itself.
 ---
 
 ## steps to follow
@@ -49,7 +49,7 @@ Defaults (adjust only if the user asks):
 
 - Worktree path: `{TASKDIR}/repos/{REPOBASENAME}`
 - Branch name: `{TASKSLUG}`
-- Source ref: the latest `origin/main` (or the repository's default branch)
+- Source ref: the latest remote default branch
 - Nothing is copied from the repository root: secrets come from AWS
 - Setup command: infer from the repository (e.g. `bun install`, `npm install`, `uv sync`, `make setup`). Skip if nothing obvious exists.
 
