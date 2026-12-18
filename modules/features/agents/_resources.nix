@@ -15,7 +15,10 @@ let
     personal = root + "/skills";
   };
   shared = lib.mapAttrs (name: _: root + "/${name}") (
-    removeAttrs (builtins.readDir root) [ "skills" ]
+    removeAttrs (builtins.readDir root) [
+      "skills"
+      "evals"
+    ]
   );
   plannotator = llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator;
   bin =
