@@ -1,4 +1,8 @@
-{ root, upstreams }:
+{
+  root,
+  upstreams,
+  llm-agents ? null,
+}:
 {
   config,
   lib,
@@ -13,17 +17,15 @@ let
   shared = lib.mapAttrs (name: _: root + "/${name}") (
     removeAttrs (builtins.readDir root) [ "skills" ]
   );
-  python = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
+  plannotator = llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator;
   bin =
-    if builtins.pathExists (root + "/bin/check-skill") then
-      pkgs.runCommand "agent-bin" { } ''
-        mkdir "$out"
-        cp -R ${shared.bin}/. "$out/"
-        chmod u+w "$out/check-skill"
-        sed -i '1c#!${lib.getExe python}' "$out/check-skill"
-      ''
+    if llm-agents == null then
+      shared.bin
     else
-      shared.bin;
+      pkgs.callPackage ./_helpers.nix {
+        inherit plannotator;
+        src = shared.bin;
+      };
   tree = pkgs.linkFarm "agent-resources" (
     shared
     // {
@@ -39,7 +41,10 @@ let
 in
 {
   home = {
-    packages = [ (pkgs.linkFarm "agent-helpers" { inherit bin; }) ];
+    packages = [
+      (pkgs.linkFarm "agent-helpers" { inherit bin; })
+    ]
+    ++ lib.optional (llm-agents != null) plannotator;
     file = {
       ".local/share/agents".source = tree;
     }
