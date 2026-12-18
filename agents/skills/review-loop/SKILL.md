@@ -11,7 +11,7 @@ Runs inside a worktree on a task branch. Ends only when the branch is clean thro
 
 Repeat until a full pass makes no changes, at most 5 passes:
 
-1. `/roborev-refine` — fix → commit → re-review until roborev passes.
+1. Run `roborev review --local --branch --base <base-ref>` against the intended PR base. Inspect the findings, fix confirmed issues, test and commit. Report execution errors separately from a clean review.
 2. A pass that fixed anything is followed by another pass; a pass with nothing to fix ends the loop.
 
 For a contested item, or when the user asks, run `interrogate` (`~/.local/share/agents/skills/interrogate/SKILL.md`) before the PR opens; its verdict is advice, not a gate.

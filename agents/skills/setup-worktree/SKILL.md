@@ -55,11 +55,11 @@ Defaults (adjust only if the user asks):
 
 <loop for="each repository">
   <step index=2.1>
-    Fetch the latest default branch and create the worktree:
+    Read the default branch from `git -C [REPO_ROOT] ls-remote --symref origin HEAD`. Use the branch name after `refs/heads/` for [DEFAULT] below. Stop if the lookup fails.
 
     ```
-    Bash(git -C [REPO_ROOT] fetch origin main)
-    Bash(git -C [REPO_ROOT] worktree add -b {TASKSLUG} {TASKDIR}/repos/{REPOBASENAME} origin/main)
+    Bash(git -C [REPO_ROOT] fetch origin refs/heads/[DEFAULT]:refs/remotes/origin/[DEFAULT])
+    Bash(git -C [REPO_ROOT] worktree add -b {TASKSLUG} {TASKDIR}/repos/{REPOBASENAME} origin/[DEFAULT])
     ```
   </step>
   <step index=2.2>
