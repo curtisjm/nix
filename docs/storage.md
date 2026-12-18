@@ -46,3 +46,35 @@ The three Linux hosts keep Docker images, named volumes and containerd state und
 Curtis can use the system Docker socket from local and SSH sessions. That access grants effective root privileges. Only run trusted Compose files and give the socket to containers you trust with the host.
 
 Docker and Compose bind published ports to IPv4 loopback by default on the built-in bridge and newly created bridge networks. For example, `8080:80` serves the host at `127.0.0.1:8080`. An explicit host IP overrides the default. Check the listener before sharing a service. Existing networks keep their original settings.
+
+## Enroll the ThinkPad cold-boot PIN
+
+The initrd asks systemd to look for a TPM2 token on the LUKS2 partition. The token records the PIN requirement. Before enrollment, unlock with the independent disk passphrase. Keep that passphrase offline in a separate LUKS slot throughout the life of the machine. Suspend still uses the desktop lock screen.
+
+Complete Secure Boot enrollment first. Confirm enforcement with `bootctl status` and boot both signed generations. Keep trusted rescue media available. At the ThinkPad console, verify that the partition below backs the open `cryptroot` mapping. Compare `lsblk -f` with `sudo cryptsetup status cryptroot`. Stop on a mismatch.
+
+```sh
+volume=/dev/disk/by-partlabel/disk-thinkpad-encrypted
+sudo systemd-cryptenroll "$volume"
+sudo systemd-cryptenroll --tpm2-device=list
+```
+
+Find the independent password slot in the first command's output. Substitute its numeric ID for `SLOT` and enter the passphrase at the prompt. This test leaves the open filesystem alone.
+
+```sh
+sudo cryptsetup open --test-passphrase --key-slot SLOT "$volume"
+```
+
+Stop if the test fails or a TPM2 slot already exists. For first enrollment, run the following command and set a separate PIN when prompted.
+
+```sh
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes "$volume"
+```
+
+PCR 7 measures Secure Boot policy. This choice allows signed generation changes under the same policy. It trusts the firmware's accepted signers and does not identify a particular kernel. Firmware or trust database changes can require recovery. See [systemd-cryptenroll](https://www.freedesktop.org/software/systemd/man/latest/systemd-cryptenroll.html) and [crypttab](https://man.archlinux.org/man/crypttab.5.en).
+
+Power off fully and confirm the PIN prompt. Test a signed rebuild and the previous signed entry. Boot trusted recovery media and repeat the explicit password-slot test without TPM assistance. Stop after a failed PIN attempt and check the recovery path. Repeated attempts can trigger TPM lockout.
+
+### After a firmware or policy change
+
+Use the offline passphrase. Verify the changed trust policy and Secure Boot enforcement before binding to it. Repeat the password-slot test and list the slots again. If you recognize exactly one old TPM2 slot, repeat the enrollment command with `--wipe-slot=tpm2` in the **same invocation**. Systemd enrolls the new token before removing the old TPM2 slots. This replaces every previous TPM2 enrollment on that volume. Preserve the password slot. Repeat the cold boot, signed rollback and passphrase tests.
