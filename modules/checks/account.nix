@@ -14,7 +14,6 @@
             isNormalUser = true;
             extraGroups = [ "wheel" ];
           };
-          # The test driver generates the encrypted file immediately before boot.
           sops.validateSopsFiles = false;
           virtualisation = {
             diskImage = null;
@@ -46,7 +45,7 @@
           key = persist / "var/lib/sops-nix/key.txt"
           key.parent.mkdir(parents=True)
           keygen = "${pkgs.age}/bin/age-keygen"
-          subprocess.run([keygen, "-o", key], check=True, stderr=subprocess.DEVNULL)
+          subprocess.run([keygen, "-pq", "-o", key], check=True, stderr=subprocess.DEVNULL)
           recipient = subprocess.check_output([keygen, "-y", key], text=True).strip()
           secret = "curtis-password-hash"
           password = secrets.token_hex(16)
