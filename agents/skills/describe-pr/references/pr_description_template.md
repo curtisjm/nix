@@ -1,5 +1,3 @@
-[{TICKET_ID}]({TICKET_URL})
-
 ## Why the change
 
 {Exactly one sentence explaining the problem this PR solves and what becomes possible after it ships.}

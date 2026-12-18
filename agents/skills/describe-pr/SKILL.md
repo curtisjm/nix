@@ -7,6 +7,8 @@ description: Write or rewrite the current branch's PR description from the templ
 
 Create or update the pull request for the current task with a concise description that helps a reviewer understand why the change exists and the shape of the implementation.
 
+Use the directory containing this skill as `{SKILLBASE}`. Use the active task directory as `{TASKDIR}`. If none exists, create a temporary directory outside the checkout with `mktemp -d` and use it for all output.
+
 ## Workflow
 
 1. Read the description template:
