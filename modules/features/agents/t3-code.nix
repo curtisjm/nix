@@ -7,6 +7,30 @@
         agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       in
       {
+        fleet.theme.apps.t3 = {
+          render = { roles, ... }: {
+            "fleet.json" = builtins.toJSON {
+              name = "Fleet";
+              appearance = "dark";
+              canvas = roles.bg;
+              inherit (roles) accent;
+              colors = {
+                inherit (roles) error;
+                terminalSelection = roles.selection;
+              };
+            };
+          };
+          reload = ''
+            export PATH=${pkgs.coreutils}/bin
+            dir="''${T3CODE_HOME:-$HOME/.t3}/userdata/themes"
+            mkdir -p "$dir"
+            tmp=$(mktemp "$dir/.fleet.XXXXXX")
+            trap 'rm -f "$tmp"' EXIT
+            cat "$1/fleet.json" > "$tmp"
+            mv -fT "$tmp" "$dir/fleet.json"
+          '';
+        };
+
         home.packages = [ agents.grok ];
         home.sessionVariables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
         programs.codex.settings.check_for_update_on_startup = false;

@@ -23,6 +23,7 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 
 ## Further reading
 
+- [Switch themes and retry failed reloads](docs/themes.md)
 - [Storage layouts and recovery](docs/storage.md)
 - [Update a laptop or deploy to a server](docs/operations.md)
 - [Enroll SOPS recipients](docs/secrets.md)

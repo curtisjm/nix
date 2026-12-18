@@ -4,6 +4,7 @@ set -euo pipefail
 system=$(nix eval --impure --raw --expr builtins.currentSystem)
 
 nix build --no-link --no-update-lock-file ".#checks.$system.cliproxyapi"
+nix build --no-link --no-update-lock-file ".#checks.$system.theme-catalog"
 
 nix build --no-link --no-update-lock-file ".#checks.$system.secrets-edit"
 

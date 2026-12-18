@@ -23,31 +23,27 @@
           };
         })
       ];
-      extraConfigLuaPre = ''
-        do
-          local state = vim.env.XDG_STATE_HOME or (vim.env.HOME .. "/.local/state")
-          local path = state .. "/fleet/current/neovim.json"
-          local function load_theme()
-            local theme = { colorscheme = "catppuccin-mocha" }
-            if vim.fn.filereadable(path) == 1 then
-              theme = vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
-            end
-            vim.o.background = "dark"
-            if theme.colorscheme == "gruvbox" then
-              require("gruvbox").setup({ palette_overrides = theme.palette_overrides or {} })
-            end
-            vim.cmd.colorscheme(theme.colorscheme)
-          end
-          local function apply()
-            local ok, err = pcall(load_theme)
-            if not ok then
-              vim.cmd.colorscheme("catppuccin-mocha")
-              vim.notify("Could not load fleet theme: " .. tostring(err), vim.log.levels.WARN)
-            end
-          end
-          vim.api.nvim_create_user_command("FleetTheme", apply, {})
-          apply()
-        end
-      '';
+      extraConfigLuaPre = builtins.readFile ./appearance.lua;
+    };
+
+  flake.modules.homeManager.neovim =
+    { pkgs, ... }:
+    {
+      fleet.theme.apps.neovim = {
+        render = theme: { "neovim.json" = builtins.toJSON theme.editor; };
+        reload = ''
+          failed=0
+          for server in "''${1%/*}"/editors/*; do
+            [ -L "$server" ] || continue
+            if [ ! -S "$server" ] || ! kill -0 "''${server##*/}" 2>/dev/null; then
+              ${pkgs.coreutils}/bin/rm -f "$server"
+              continue
+            fi
+            ${pkgs.neovim-unwrapped}/bin/nvim --headless --server "$(${pkgs.coreutils}/bin/readlink "$server")" \
+              --remote-expr "execute('FleetTheme')" || failed=1
+          done
+          exit "$failed"
+        '';
+      };
     };
 }
