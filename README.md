@@ -24,6 +24,9 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 ## Further reading
 
 - [Storage layouts and recovery](docs/storage.md)
+- [Update a laptop or deploy to a server](docs/operations.md)
+- [Enroll SOPS recipients](docs/secrets.md)
+- [Connect over the tailnet](docs/ssh.md)
 - [Navigate and format code in Neovim](docs/neovim.md)
 - [How projects select their toolchains](docs/adr/0003-project-toolchains.md)
 - [How to check a change](AGENTS.md)
