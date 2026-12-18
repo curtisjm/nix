@@ -30,6 +30,8 @@ attached=$(client)
 echo "Attached $attached"
 tmux show-options -gv prefix | grep -Fx C-Space
 tmux show-options -sv escape-time | grep -Fx 0
+tmux set-option -g prefix2 C-a
+tmux source-file "$HOME/.config/tmux/tmux.conf"
 tmux show-options -gv prefix2 | grep -Fxi none
 tmux show-options -gwv mode-keys | grep -Fx vi
 wtype -s 500 -M ctrl -s 100 -k space -s 100 -m ctrl -s 100 -k bracketleft -s 100 -k 0 -k v -k dollar -k y -s 150
