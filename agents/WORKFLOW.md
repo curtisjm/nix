@@ -54,6 +54,8 @@ Body: `## Goal` (one paragraph stating the goal in the user's terms, written by 
 
 ## Documents
 
+Before starting a gated step, check that `gate` and any required `check-plan` helper are installed under `~/.local/share/agents/bin`. If a helper is missing, report the missing dependency and keep the gate pending.
+
 One document per type per task, no numeric prefixes: `research-questions.md`, `research.md`, `design-discussion.md`, `prd.md`, `tdd.md`, `plan.md`. If a second of the same type seems needed, ask.
 
 Every planning document except `research-questions.md` is reviewed through Plannotator (`~/.local/share/agents/bin/gate <file>`, which runs `plannotator annotate --tailscale --gate --json`) before the step hands off; research questions go straight to `create-research`, as in HumanLayer. Plan approval is the last planning gate. Threads run on the server, so the gate publishes the review page over the tailnet via `tailscale serve`, on a port derived from the task slug so tasks don't collide; the step tells the user the URL (`gate --url <file>`) before it blocks, since the page only exists while the gate is open.
@@ -152,7 +154,7 @@ Remaining triggers:
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`).
 - Writing or editing a skill, an agent definition in `agents/`, `AGENTS.md`, or `CLAUDE.md` → the **writing-for-agents** skill.
 - Before review → the **no-comments** skill (`/no-comments`).
-- Starting any agent (a `delegate_task` child, a native subagent, or a new thread) → the first line of its brief is `Read ~/.local/share/agents/worker.md before anything else.` Skills reach a started agent only through its brief, so `worker.md` carries the rules every agent must keep. Keep the rest of the brief to the goal and the task.
+- Starting a `delegate_task` child or native subagent → the first line of its brief is `Read ~/.local/share/agents/worker.md before anything else.` Skills reach a started agent only through its brief, so `worker.md` carries the rules every agent must keep. Keep the rest of the brief to the goal and the task. Top-level relay and orchestrator threads follow their own workflow gates and reporting instructions.
 - Shipping UI or CLI → verify on the real surface via the repo's `verify-<app>` skill when it has one, otherwise by driving the surface directly. For bug fixes, reproduce first on the same surface yourself. Hand to the user only under the narrow `bug-fix` step 1 exception.
 - Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
 - Any PR-status request ("babysit this", "get it green", "address the bot comments", and most often "check on PR X" or "anything outstanding on X") → `review-loop`'s outer loop, which owns the request-to-mode mapping. Never triggered by merely opening a PR. Declare its mode before polling.
