@@ -64,7 +64,6 @@ def decrypt(runtime, host_mode, ciphertext, token):
     else:
         env["SOPS_AGE_KEY"] = token_identity(token, runtime["plugin"])
         print("Unlock and touch the YubiKey to edit.", file=sys.stderr)
-    # sudo and age prompt via /dev/tty. Keep SOPS diagnostics out of logs.
     result = subprocess.run(
         command,
         input=ciphertext,

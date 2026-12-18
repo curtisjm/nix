@@ -11,7 +11,6 @@ from pathlib import Path
 import yaml
 
 command, scanner, template, tagtest = map(Path.resolve, map(Path, sys.argv[1:]))
-# age ships this public test recipient and its matching software-only plugin.
 tagged = re.search(r'const hybridRecipient = "(age1tagpq1\w+)"', tagtest.read_text())[1]
 reference = "AGE-PLUGIN-TAGTEST-1CXM4UC\n"
 hosts = ("thinkpad", "mbp", "office-server", "home-server")
@@ -95,7 +94,7 @@ def invoke(
             check=False,
             stderr=slave,
             stdout=slave,
-            env=ambient,
+            env=ambient_recovery_env,
             start_new_session=True,
             timeout=20,
         )
@@ -130,6 +129,15 @@ def invoke(
             ), case
 
 
+def check_missing_host_key():
+    key = root / "thinkpad"
+    removed = key.rename(root / "removed")
+    try:
+        invoke("work", "thinkpad", sudo=True)
+    finally:
+        removed.rename(key)
+
+
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory).resolve()
     repo = root / "checkout"
@@ -148,10 +156,9 @@ with tempfile.TemporaryDirectory() as directory:
     for who in (*hosts, "recovery"):
         tool("age-keygen", "-pq", "-o", root / who)
         public[who] = tool("age-keygen", "-y", root / who).decode().strip()
-    # An ambient recovery identity must never satisfy either authentication path.
     recovery = root / "recovery"
     shutil.copy(recovery, token.with_name("keys.txt"))
-    ambient = env | {
+    ambient_recovery_env = env | {
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
         "SOPS_AGE_KEY": recovery.read_text(),
@@ -233,10 +240,7 @@ os.execv(nvim, [nvim, "--headless", "-c", "%s/before/after/", "-c", "wq", *sys.a
     Path(deny).unlink()
     invoke("work", "thinkpad", action="cancel", sudo=True)
     invoke("work", "thinkpad", tty=False)
-    # A host that cannot decrypt must never reuse the ambient recovery key.
-    (root / "thinkpad").rename(root / "removed")
-    invoke("work", "thinkpad", sudo=True)
-    (root / "removed").rename(root / "thinkpad")
+    check_missing_host_key()
     invoke("work", flags=["--host", "--host"])
     invoke("../work", "thinkpad")
     for mode in ("cancel-editor", "invalid", "partial", "unchanged", "signal", "race"):

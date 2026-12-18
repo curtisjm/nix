@@ -3,6 +3,8 @@ set -euo pipefail
 
 nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).cliproxyapi"
 
+nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).secrets-edit"
+
 if [[ $(uname -s) == Darwin ]]; then
   hosts=(mbp)
 else
@@ -14,7 +16,7 @@ if [[ -n ${BASE:-} ]]; then
 fi
 
 system=$(nix eval --impure --raw --expr builtins.currentSystem)
-nix build --no-link --no-update-lock-file ".#checks.$system.deploy-schema" ".#checks.$system.secrets-edit"
+nix build --no-link --no-update-lock-file ".#checks.$system.deploy-schema"
 if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/deployment/|justfile$|scripts/(build-affected|test-deploy)$)' <<< "$files"; }; then
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.deploy-activate
 fi
