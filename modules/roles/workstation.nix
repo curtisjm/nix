@@ -1,5 +1,10 @@
+{ self, ... }:
 {
   flake.modules.nixos.workstation = {
+    imports = [
+      self.modules.nixos.desktop-devices
+      self.modules.nixos.desktop-virtualization
+    ];
     networking.networkmanager.enable = true;
     environment.persistence."/persist".directories = [
       {
