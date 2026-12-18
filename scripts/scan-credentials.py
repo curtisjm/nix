@@ -104,6 +104,9 @@ INLINE_HASH = re.compile(
     rb"""(?i)\b(?:(?:initial)?hashedPassword|password[-_]?hash)\b["']?\s*[:=](?!\s*\{)"""
 )
 WIFI_HASH = re.compile(rb"""(?i)\bpassword\s*=\s*["']?hash:[a-f0-9]{32}\b""")
+SKILL_API_KEY = re.compile(
+    rb"""(?i)api[_-]?key["']?\s*[:=]\s*["']?[a-z0-9_-]{20,}"""
+)
 SKILL_TOKEN = re.compile(
     rb"\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_\w{20,}|sk-[\w-]{20,}|AKIA[A-Z0-9]{16})\b"
 )
@@ -125,7 +128,9 @@ def scan(mode, root):
                 return f"{str(path)!a} requires fully encrypted SOPS YAML"
         elif INLINE_HASH.search(data) or WIFI_HASH.search(data):
             return f"{str(path)!a} contains an inline password hash assignment"
-        if "skills" in path.parts and SKILL_TOKEN.search(data):
+        if "skills" in path.parts and (
+            SKILL_TOKEN.search(data) or SKILL_API_KEY.search(data)
+        ):
             return f"{str(path)!a} contains a possible skill credential"
 
     (root / "rules.toml").write_text("[extend]\nuseDefault = true\n")
