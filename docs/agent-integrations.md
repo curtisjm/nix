@@ -63,3 +63,9 @@ Edit the shared prompt under [agents/definitions](../agents/definitions). The di
 Claude Code reads Markdown and Codex reads TOML. The [renderer](../modules/features/agents/definitions.nix) leaves tool permissions and MCP registrations with the parent session. A researcher can use Linear when the parent offers it. The definition grants no access on its own.
 
 The research prompts ask agents to work read-only. The parent session enforces permissions. For a hard restriction, start the parent with the required sandbox and tool permissions.
+
+## Change global instructions
+
+Edit [shared.md](../agents/instructions/shared.md) for guidance that applies to every client. To add a rule for one client, put it in the same directory under `claude.md`, `codex.md`, `antigravity.md` or `grok.md`. The client receives the shared text followed by its own file. Keep project commands in the repository that runs them.
+
+Home Manager owns `~/.grok/AGENTS.md` and `~/.grok/config.toml`. Grok’s Claude instruction import is disabled so the shared text appears once. Before activation, check for existing files at these paths. If Home Manager reports a conflict, preserve your copy and reconcile its settings before retrying. Keep credentials and local account data outside this repository.
