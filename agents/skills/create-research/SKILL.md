@@ -24,7 +24,7 @@ Read the YAML frontmatter of `{TASKDIR}/task.md` (for `repos` and `linear_projec
 
 For research, use the questions and the task frontmatter. Read and append to `## Decisions` when revising or recording a path choice. You may transfer the complete task file for the required sync. Exclude `## Goal`, `## Source`, `## Scope notes` and unrelated task files from both initial and follow-up research, even after sync, unless the user explicitly requests them.
 
-If `{TASKDIR}/research.md` already exists, this run revises it: read it FULLY, then process the user's feedback (this thread and any `## Decisions` added to `task.md` since) — spawn sub-agents for additional research, make corrections in place, keep the same frontmatter and format — and continue from step 7.
+If `{TASKDIR}/research.md` already exists, this run revises it: read it and the current `{TASKDIR}/research-questions.md` fully. Compare each question with the report and investigate new or changed questions even when the launch message contains no feedback. Then process the user's feedback (this thread and any `## Decisions` added to `task.md` since) — spawn sub-agents for additional research, make corrections in place, keep the same frontmatter and format — and continue from step 7.
 
 ## Steps to follow after receiving the research query:
 
@@ -115,7 +115,7 @@ If `{TASKDIR}/research.md` already exists, this run revises it: read it FULLY, t
    - If the user has follow-up questions for you to investigate
    - Spawn new sub-agents as needed for additional investigation
    - Update the existing document in place with your new findings, likely you will update existing sections rather than adding net-new ones to the end
-   - Re-mirror `research.md` to Linear after each update
+   - If the report changed, repeat the review gate in step 9 until approved, then update the existing Linear document as in step 11. Do not launch another downstream thread for a follow-up.
 
 ## Document Style and Format
 

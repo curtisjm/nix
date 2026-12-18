@@ -48,7 +48,7 @@ You run the PRD as a guided conversation. You settle the **foundation** - the pr
   Let me know which direction, or share your feedback directly.
   ```
 
-  Resolve feedback one item at a time with the same reflexes as the interview (re-paint, don't append), continue grilling from Step 5, and finish with Steps 6 and 7.
+  Check the prototype decision before resuming. If the revision introduces UI and no choice is recorded, run Step 4 before discussing UI. Otherwise reuse the recorded choice. Resolve feedback one item at a time in Step 5 and finish with Steps 6 and 7.
 </instructions>
 
 <guidance>
@@ -124,12 +124,12 @@ Only open the solution interview (Step 5) once the problem and success metrics a
 Skip this step when the work touches no UI. Otherwise, once the foundation is settled and before the first UI question, ask the user one question: prototype as HTML mockups, or as an in-repo prototype?
 
 - **HTML mockups.** Static files in `{TASKDIR}/html/` that follow the product's design system (the Step 1 guidance).
-- **In-repo prototype.** A throwaway branch in the real codebase. Create a worktree: `git -C ~/dev/valency/{REPOBASENAME} worktree add {TASKDIR}/repos/{REPOBASENAME}-prototype -b {TASKSLUG}-prototype origin/main`, run the repo's own setup, then build the feature directly and roughly so it is clickable. Replace the feature outright; add no switches or flags. For comparing alternatives, the `prototype` skill's scratch-dir and switcher rules apply (`~/.local/share/agents/skills/prototype/SKILL.md`). The branch is never committed to main and never gets a PR. Delete it after the PRD is approved unless the user says to keep it.
+- **In-repo prototype.** A throwaway branch in the real codebase. Create a worktree: `git -C ~/dev/valency/{REPOBASENAME} worktree add {TASKDIR}/repos/{REPOBASENAME}-prototype -b {TASKSLUG}-prototype origin/main`, run the repo's own setup, then build the feature directly and roughly so it is clickable. Replace the feature outright; add no switches or flags. For comparing alternatives, the `prototype` skill's scratch-dir and switcher rules apply (`~/.local/share/agents/skills/prototype/SKILL.md`). The branch is never committed to main and never gets a PR. Follow Step 7 for cleanup.
 
 Record the choice as one line in `## Decisions` of `{TASKDIR}/task.md`.
 
 With an in-repo prototype:
-- The PRD links to the branch name (`{TASKSLUG}-prototype`) instead of mockup files.
+- Link the PRD to saved screenshots in `{TASKDIR}/html/`. Record the interactions they cannot show in the relevant section before review.
 - Answer the interview's UI questions by looking at or screenshotting the running prototype. Save screenshots to `{TASKDIR}/html/` and link them where a mockup would go.
 - Grill only what the prototype needs to show. Leave production concerns (error handling, tests, performance) to the TDD.
 </instructions>
@@ -182,9 +182,9 @@ Then run the gate: tell the user the review URL (`~/.local/share/agents/bin/gate
 <instructions>
 When the solution is approved:
 
-- **Mirror to Linear**: upload `prd.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. Mockups stay local in `{TASKDIR}/html/`.
+- **Mirror to Linear**: upload `prd.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. If you changed `research.md` or `task.md`, update or create each document on that same project under its file name. Mockups stay local in `{TASKDIR}/html/`.
 - **Launch the TDD step**: `t3_thread_launch` (`runtimeMode: full-access`) with title `TDD: {TASKSLUG}` and message `Run /create-tdd for {TASKDIR}`.
-- **Remove the prototype**: if an in-repo prototype exists, remove its worktree and branch unless the user said to keep it.
+- **Remove the prototype**: unless the user wants to keep it, verify that the approved PRD links resolve outside the prototype worktree. Remove only the disposable worktree and branch created for this task. Preserve them if evidence is missing or the worktree contains unrelated changes.
 - Read the final answer template and follow it exactly: `Read({SKILLBASE}/references/prd_final_answer_resolved.md)`.
 </instructions>
 
