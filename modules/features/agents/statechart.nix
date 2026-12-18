@@ -1,6 +1,12 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.agents = { pkgs, lib, ... }: {
+    assertions = [
+      {
+        assertion = pkgs.tlaplus.version == "1.7.4";
+        message = "Check the statechart runner against the new TLC output before changing its pinned version.";
+      }
+    ];
     home.packages = [
       (pkgs.writeShellApplication {
         name = "statechart";
