@@ -96,13 +96,13 @@ After plan approval `create-plan` runs `publish` unattended: it creates the issu
 The **orchestrator** is one thread for everything after Publish, implementation and rollout alike. It spawns one `delegate_task` child per plan item, `mode: async`, each working in its own worktree:
 
 - child title `PR 1.2: hub settings UI` (`PROMO 2.1: …` / `TEST 2.2: …` for ops and test items)
-- the orchestrator first runs `git -C ~/dev/valency/{REPOBASENAME} worktree add {TASKDIR}/repos/{REPOBASENAME}-1-2 -b {TASKSLUG}/1-2-hub-settings-ui <base>`, base `origin/main` or the named parent PR branch when stacking (the task project is not the code repo, so `delegate_task`'s `worktree` isolation cannot create it)
+- the orchestrator first runs `git -C ~/dev/valency/{REPOBASENAME} worktree add {TASKDIR}/repos/{REPOBASENAME}-1-2 -b {TASKSLUG}/1-2-hub-settings-ui <base>`, base the fetched remote default branch from `git ls-remote --symref origin HEAD` or the named parent PR branch when stacking (the task project is not the code repo, so `delegate_task`'s `worktree` isolation cannot create it)
 - the child shares the task checkout and its task names the worktree path, where it runs every repo command
 - the child runs the repo's own setup first. Nothing is copied between worktrees (secrets come from AWS)
 
 All items of a phase spawn together; there is no concurrency cap.
 
-An **item subagent** (`implement-item`): read its plan row and sub-issue → implement → inner loop (roborev refine locally until clean) → `describe-pr`, push, open the PR → return `PR open`. A child cannot wait on bots, so the orchestrator links and watches the PR. Each time the bots have reviewed and CI has finished, it spawns a fresh child for one outer-loop round (address CodeRabbit/Copilot comments, re-run the inner loop after each fix, push), at most five rounds. The round whose stop check holds writes `{TASKDIR}/reports/<id>.md` (divergences from the plan, rulings, what later phases must know) and returns `done`. A blocked child returns a NEEDS FROM USER block, which the orchestrator relays.
+An **item subagent** (`implement-item`): read its plan row and sub-issue → implement → inner loop (follow the local Roborev steps in `review-loop`) → `describe-pr`, push, open the PR → return `PR open`. A child cannot wait on bots, so the orchestrator links and watches the PR. Each time the bots have reviewed and CI has finished, it spawns a fresh child for one outer-loop round (address CodeRabbit/Copilot comments, re-run the inner loop after each fix, push), at most five rounds. The round whose stop check holds writes `{TASKDIR}/reports/<id>.md` (divergences from the plan, rulings, what later phases must know) and returns `done`. A blocked child returns a NEEDS FROM USER block, which the orchestrator relays.
 
 The orchestrator is the only writer of `plan.md`. After a phase it runs `revise-plan`: read the phase's reports, apply what they change to `plan.md` and the next phase's sub-issue bodies, then dispatch the next phase — on its own if the plan stacks, otherwise when the user says go after merging.
 
