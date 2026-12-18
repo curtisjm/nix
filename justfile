@@ -4,6 +4,7 @@ default:
 check:
     python3 scripts/scan-credentials.py ci
     python3 scripts/test-scan-credentials.py
+    bash scripts/test-deploy
     nix flake check --all-systems --no-build --no-update-lock-file
     nix eval --raw .#darwinConfigurations.mbp.system.drvPath >/dev/null
     git ls-files -z '*.nix' | xargs -0 nixfmt --check
@@ -29,3 +30,44 @@ update:
 
 clean:
     nh clean all --keep 5 --no-gcroots
+
+build: (_local "build")
+
+switch: (_local "switch")
+
+_local action:
+    #!/usr/bin/env bash
+    set -eu
+    system=$(nix eval --impure --raw --expr builtins.currentSystem)
+    case "$system" in
+        x86_64-linux) platform=os; host=thinkpad ;;
+        aarch64-darwin) platform=darwin; host=mbp ;;
+        *) echo "Unsupported platform: $system" >&2; exit 1 ;;
+    esac
+    if [[ {{quote(action)}} == switch && $platform == os && $(hostname -s) != "$host" ]]; then
+        echo "Local Linux activation requires the ThinkPad." >&2
+        exit 1
+    fi
+    nh "$platform" {{quote(action)}} --hostname "$host" --no-update-lock-file --elevation-strategy sudo .
+
+deploy server:
+    #!/usr/bin/env bash
+    set -eu
+    server={{quote(server)}}
+    nodes=$(nix eval --no-update-lock-file --json .#deploy.nodes --apply builtins.attrNames)
+    if ! jq -e --arg server "$server" 'index($server) != null' <<< "$nodes" >/dev/null; then
+        echo "Unknown server: $server" >&2
+        exit 1
+    fi
+    system=$(nix eval --impure --raw --expr builtins.currentSystem)
+    case "$system" in
+        x86_64-linux|aarch64-darwin) ;;
+        *) echo "Unsupported platform: $system" >&2; exit 1 ;;
+    esac
+    nix eval --no-update-lock-file --raw ".#nixosConfigurations.$server.config.system.build.toplevel.drvPath" >/dev/null
+    nix build --no-update-lock-file --no-link ".#checks.$system.deploy-schema"
+    deploy --skip-checks ".#$server"
+    if ! ssh -o ForwardAgent=no "curtis@$server" 'for service in t3code roborev cliproxyapi; do systemctl --user is-active "$service" || exit 1; done'; then
+        echo "Deployment completed but service verification failed. Check $server before continuing." >&2
+        exit 1
+    fi

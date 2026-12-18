@@ -6,6 +6,7 @@
         age
         deadnix
         gitleaks
+        jq
         just
         nixfmt
         (python3.withPackages (ps: [ ps.pyyaml ]))
