@@ -9,10 +9,11 @@ in
       inherit (config) nix users;
       inherit (config.security) sudo;
       inherit (config.boot.kernel) sysctl;
-      privileged =
-        [ "wheel" ]
-        ++ lib.optional config.virtualisation.docker.enable "docker"
-        ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
+      privileged = [
+        "wheel"
+      ]
+      ++ lib.optional config.virtualisation.docker.enable "docker"
+      ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
     in
     {
       assertions = [
@@ -24,7 +25,7 @@ in
             && lib.all (u: !(builtins.elem u.group privileged)) (builtins.attrValues users.users)
             && !(builtins.elem "curtis" users.groups.root.members)
             && lib.all (name: users.groups.${name}.members == [ "curtis" ]) privileged;
-          message = "Reserve wheel, Docker and optional libvirt access for curtis.";
+          message = "Reserve wheel and any enabled Docker or libvirt access for curtis.";
         }
         {
           assertion = sudo.enable && sudo.wheelNeedsPassword && !passwordless sudo.configFile;
