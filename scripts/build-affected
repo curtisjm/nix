@@ -18,7 +18,7 @@ if [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/features/(neovim
   nix build --no-link --no-update-lock-file ".#checks.$system.neovim" ".#checks.$system.neovim-workflow"
 fi
 
-if [[ $(uname -s) == Linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/(security/secrets|checks/account|roles/base)\.nix$|scripts/build-affected$)' <<< "$files"; }; then
+if [[ $(uname -s) == Linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/(security/(account|secrets)|checks/account|roles/base)\.nix$|scripts/build-affected$)' <<< "$files"; }; then
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.account
 fi
 

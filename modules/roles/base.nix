@@ -6,14 +6,6 @@ let
   };
 in
 {
-  flake.modules.nixos.account = {
-    imports = [ self.modules.nixos.secrets ];
-    users.users.curtis = {
-      isNormalUser = true;
-      extraGroups = [ "wheel" ];
-    };
-  };
-
   flake.modules.nixos.base = {
     system.stateVersion = "26.11";
     imports = [
