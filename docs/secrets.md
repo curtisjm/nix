@@ -1,6 +1,6 @@
 # Enroll SOPS recipients
 
-[The public rules](../.sops.yaml) mark missing recipients with `UNENROLLED`. Replace a marker only with the verified public hybrid age recipient for that machine or the offline recovery key. Keep the YAML anchors in place. The scanner blocks a file until all recipients for that file have enrolled.
+[The public rules](../.sops.yaml) mark missing recipients with `UNENROLLED`. Replace a marker only with the verified public hybrid age recipient for that machine. Keep the YAML anchors in place. The scanner blocks a file until all recipients for that file have enrolled.
 
 | File under `secrets/` | Machines with access |
 | --- | --- |
