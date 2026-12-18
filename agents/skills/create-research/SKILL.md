@@ -20,7 +20,7 @@ You are tasked with conducting comprehensive research across the codebase to ans
 
 The launch message names `{TASKDIR}`. Read `{TASKDIR}/research-questions.md` and proceed with its contents as the research query.
 
-Read the YAML frontmatter of `{TASKDIR}/task.md` (for `repos` and `linear_project`) and set its `phase: research` only if `{TASKDIR}/research.md` is absent.
+Read the YAML frontmatter of `{TASKDIR}/task.md` (for `repos` and `linear_project`) and set its `phase: research` unless the recorded phase is already later or `research_handoff` is present in the frontmatter. An existing draft alone does not establish a completed handoff.
 
 For research, use the questions and the task frontmatter. Read and append to `## Decisions` when revising or recording a path choice. You may transfer the complete task file for the required sync. Exclude `## Goal`, `## Source`, `## Scope notes` and unrelated task files from both initial and follow-up research, even after sync, unless the user explicitly requests them.
 
@@ -104,7 +104,7 @@ If `{TASKDIR}/research.md` already exists, this run revises it: read it and the 
 
 11. **Mirror to Linear:** upload `research.md` and `task.md` as documents on the project named by `linear_project`, each titled with its file name; update a document whose title exists, otherwise create it. Keep the URL of the `research.md` document for the final answer.
 
-12. **Launch the next step.** Skip this step on revisions unless the user explicitly requests a new handoff. For an initial handoff use `t3_thread_launch` (`runtimeMode: full-access`) with title `Design: {TASKSLUG}` (Standard) or `PRD: {TASKSLUG}` (Long) and message `Run /<skill> for {TASKDIR}`.
+12. **Launch the next step.** If the phase is already later or `research_handoff` records a thread link, skip this launch unless the user requests a new handoff. Otherwise, after approval, use `t3_thread_launch` (`runtimeMode: full-access`) with title `Design: {TASKSLUG}` (Standard) or `PRD: {TASKSLUG}` (Long) and message `Run /<skill> for {TASKDIR}`. After a successful launch, save its returned link as `research_handoff` in the frontmatter of `task.md` and refresh that Linear document. If the launch result is unclear, check for an existing thread before retrying.
 
 13. **Respond to the user according to the template**
    - Read the final output template:
