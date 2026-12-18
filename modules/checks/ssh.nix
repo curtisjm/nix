@@ -2,13 +2,13 @@
 let
   hosts = self.nixosConfigurations // self.darwinConfigurations;
 
-  # Synthetic wire-format blobs. No client or host private keys are needed.
-  key = letter: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI" + lib.concatStrings (lib.replicate 43 letter);
+  syntheticEd25519PublicKey =
+    letter: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI" + lib.concatStrings (lib.replicate 43 letter);
   keys = {
-    thinkpad = key "A";
-    mbp = key "B";
-    office-server = key "C";
-    home-server = key "D";
+    thinkpad = syntheticEd25519PublicKey "A";
+    mbp = syntheticEd25519PublicKey "B";
+    office-server = syntheticEd25519PublicKey "C";
+    home-server = syntheticEd25519PublicKey "D";
   };
   fixture =
     host: publicKeys: extra:
