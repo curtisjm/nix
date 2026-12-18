@@ -70,15 +70,12 @@ repos: [repo basenames this plan touches]
 **Changes**: [Summary of changes] - [around line X | add after Y | etc etc]
 
 ```diff
-// Specific code to add/modify
 + export function [name]() {
-     // existing logic...
 +    [code changes to make]
 +
 + }
 
 export interface [name]{
-   // existing fiels (a, b, c, d, e)
 +  [new fields to add]
 +  [new fields to add]
 }
