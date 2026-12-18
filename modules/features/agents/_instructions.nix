@@ -19,10 +19,4 @@ in
     antigravity-cli.context.GEMINI = instructions "antigravity";
   };
   home.file.".grok/AGENTS.md".text = instructions "grok";
-
-  # Grok's "agents" compatibility setting imports CLAUDE.md as a second global prompt.
-  home.file.".grok/config.toml".text = ''
-    [compat.claude]
-    agents = false
-  '';
 }

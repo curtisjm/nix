@@ -13,10 +13,12 @@ Each host selects groups through `fleet.agents.mcp.groups`. The shared group app
 ## Client support
 
 - Claude Code uses [Slack's published registration](https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude/). The other clients omit Slack because [Slack requires a separate app registration](https://docs.slack.dev/ai/slack-mcp-server/connect-to-harnesses/).
-- Claude Code and Codex register Vercel. [Vercel's supported clients](https://vercel.com/docs/agent-resources/vercel-mcp) omit Antigravity CLI.
+- Claude Code, Codex and Grok register Vercel. [Vercel's supported clients](https://vercel.com/docs/agent-resources/vercel-mcp) omit Antigravity CLI.
 - Convex runs the project's installed CLI through `npx --no-install`. The project must provide Convex before the server can start.
 
 ## Account settings
+
+Grok reads the selected servers from `~/.grok/config.toml`. The fleet disables [Claude and Cursor MCP imports](https://docs.grok.com/build/features/mcp-servers) while retaining Claude skill discovery. In `grok inspect --json`, an imported server marked `disabled` is inactive. Native registrations can omit `compatibilityStatus`.
 
 Codex disables apps in its user settings and system requirements. Claude Code disables web connectors and plugin sync. These settings cover the managed clients. The generated file checks cannot confirm the tools a signed-in session receives from its host.
 
