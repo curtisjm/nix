@@ -40,6 +40,8 @@ Before the first Mac activation, inspect the existing jobs with `sudo launchctl 
 
 Only run `just clean` when you intend to remove old generations and collect unused store paths. A rollback cannot recover deleted generations.
 
+On NixOS, the weekly timer keeps its last run time across root resets. If the machine was off when cleanup was due, systemd schedules one catch-up run after boot. Check `systemctl list-timers nh-clean.timer` and `journalctl -u nh-clean.service`.
+
 On the Mac, inspect `/var/log/nh-clean.err` for errors from the weekly job.
 
 ## Review dependency updates

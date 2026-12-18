@@ -8,6 +8,7 @@ let
 in
 {
   flake.modules.nixos.maintenance = {
+    environment.persistence."/persist".directories = [ "/var/lib/systemd/timers" ];
     programs.nh = {
       enable = true;
       clean = {
