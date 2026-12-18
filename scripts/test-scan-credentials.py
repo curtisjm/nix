@@ -66,10 +66,15 @@ with tempfile.TemporaryDirectory() as home:
 
     skill = Path("agents/skills/example skill/SKILL.md")
     skill.parent.mkdir(parents=True)
+    case = "runtime key reference"
+    skill.write_bytes(b'PROVIDER_API_KEY="$PROVIDER_API_KEY_FROM_ENVIRONMENT"')
+    check("ci", False)
+    skill.unlink()
     for case, path, data in [
         ("hybrid age identity", Path("backup.txt"), private_line),
         ("skill credential", skill, b"api_key = " + marker),
         ("alphabetic key", skill, b'API_KEY: "' + b"A" * 36 + b'"'),
+        ("provider key", skill, b"PROVIDER_API_KEY=" + b"A" * 36),
         ("low entropy token", skill, b"ghp_" + b"A" * 36),
         ("scanner exclusions", Path(".gitleaksignore"), b"sample.txt:generic-api-key:1"),
         ("Wi-Fi hash", Path("wifi.conf"), b"password=" + b"hash:" + b"a" * 32),
