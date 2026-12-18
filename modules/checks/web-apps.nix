@@ -20,6 +20,7 @@ in
     { pkgs, system, ... }:
     lib.optionalAttrs (system == "x86_64-linux") {
       checks.web-apps =
+        assert lib.elem inputs.browser-helium.packages.${system}.default home.home.packages;
         pkgs.runCommand "web-apps"
           {
             nativeBuildInputs = [
