@@ -27,6 +27,10 @@ Quick and Auto are chosen at entry. Standard vs Long may be chosen at entry too;
 
 Every entry skill (`triage`, `task-start`, `quick-task`, `auto-task`) accepts a reference — Linear issue, GitHub issue, Asana task, URL — plus whatever the user says about it. Triage files a well-formed issue in the Linear triage project and stops; promoting it means invoking `task-start` or `quick-task` with that issue.
 
+### Repository output
+
+Every thread and worker opens pull requests ready for review with the `describe-pr` template. Keep Linear identifiers and links, task documents and paths under the task directory out of code, commits, branch names, PR titles and descriptions.
+
 ### Relay
 
 Each step runs in its own top-level thread. When a step passes its gate it launches the next step's thread with `t3_thread_launch` and ends. The launch passes `title`, `message`, and `runtimeMode: full-access`; project and model are still inherited (`workspaceStrategy` is omitted too: planning steps run in the task project's root, `{TASKDIR}`). Planning threads inherit the launcher's model. Read `~/.local/share/agents/models.md` for each role’s model family and reasoning effort. Resolve the newest available version with `orchestrator_capabilities` on the launcher’s provider. Pass the result as `modelSelection` with `effort` on Claude or `reasoningEffort` on Codex.
