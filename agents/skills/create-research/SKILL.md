@@ -20,9 +20,9 @@ You are tasked with conducting comprehensive research across the codebase to ans
 
 The launch message names `{TASKDIR}`. Read `{TASKDIR}/research-questions.md` and proceed with its contents as the research query.
 
-Read only the YAML frontmatter of `{TASKDIR}/task.md` (for `repos` and `linear_project`) and set its `phase: research`.
+Read the YAML frontmatter of `{TASKDIR}/task.md` (for `repos` and `linear_project`) and set its `phase: research`.
 
-**IMPORTANT**: You may NEVER read the body of `task.md` or other files from the task directory which do not match the `research-questions` pattern above unless such a file is explicitly asked for by the user.
+For research, use the questions and the task frontmatter. Read and append to `## Decisions` when revising or recording a path choice. You may transfer the complete task file for the required sync. Exclude `## Goal`, `## Source`, `## Scope notes` and unrelated task files from research unless the user explicitly requests them.
 
 If `{TASKDIR}/research.md` already exists, this run revises it: read it FULLY, then process the user's feedback (this thread and any `## Decisions` added to `task.md` since) — spawn sub-agents for additional research, make corrections in place, keep the same frontmatter and format — and continue from step 7.
 
@@ -81,7 +81,7 @@ If `{TASKDIR}/research.md` already exists, this run revises it: read it FULLY, t
    - Filename: `{TASKDIR}/research.md`
 
 6. **Generate research document:**
-   - Use the metadata gathered in step 4
+   - Use the metadata gathered in step 5
    - Read the research template:
 
    `Read({SKILLBASE}/references/research_template.md)`

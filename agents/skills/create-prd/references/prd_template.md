@@ -53,7 +53,7 @@ repos:
 [if appropriate, mermaid diagram of logic flow or user workflow or business process that demonstrates the "Proposed Solution"]
 
 [if appropriate, link to an html mockup]
-[{TASKDIR}/mockup-{description}.html]({TASKDIR}/mockup-{description}.html)
+[{TASKDIR}/html/mockup-{description}.html]({TASKDIR}/html/mockup-{description}.html)
 [or, with an in-repo prototype, the branch name `{TASKSLUG}-prototype` and a screenshot in {TASKDIR}/html/]
 
 [Explanation of mockup and any behavioral notes]
