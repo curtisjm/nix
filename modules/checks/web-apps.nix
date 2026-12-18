@@ -1,4 +1,9 @@
-{ self, lib, ... }:
+{
+  inputs,
+  self,
+  lib,
+  ...
+}:
 let
   home = self.nixosConfigurations.thinkpad.config.home-manager.users.curtis;
   entry =
@@ -23,11 +28,14 @@ in
                 printf '%s\n' "$@" > "$HOME/arguments"
               '')
             ];
+            helium = inputs.browser-helium.packages.${system}.default;
             mimeApps = home.xdg.configFile."mimeapps.list".source;
             linear = entry "linear";
             notion = entry "notion";
           }
           ''
+            test -x "$helium/bin/helium"
+            test -s "$helium/share/applications/helium.desktop"
             export HOME="$TMPDIR"
             mkfifo "$HOME/arguments"
 
