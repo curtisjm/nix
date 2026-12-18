@@ -5,6 +5,8 @@ cd "$TMPDIR/unrelated"
 
 tree="$HOME/.local/share/agents"
 echo '{"mcpServers":{"asana":{"url":"https://example.invalid"}}}' > "$HOME/.claude.json"
+mkdir -p "$HOME/.cursor"
+echo '{"mcpServers":{"vercel":{"url":"https://example.invalid"}}}' > "$HOME/.cursor/mcp.json"
 clients=(.claude/skills .codex/skills .gemini/config/skills)
 for client in "${clients[@]}"; do
     mkdir -p "$HOME/$client/unmanaged"
