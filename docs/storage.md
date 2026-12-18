@@ -51,7 +51,7 @@ Docker and Compose bind published ports to IPv4 loopback by default on the built
 
 The initrd asks systemd to look for a TPM2 token on the LUKS2 partition. The token records the PIN requirement. Before enrollment, unlock with the independent disk passphrase. Keep that passphrase offline in a separate LUKS slot throughout the life of the machine. Suspend still uses the desktop lock screen.
 
-Complete Secure Boot enrollment first. Confirm enforcement with `bootctl status` and boot both signed generations. Keep trusted rescue media available. At the ThinkPad console, verify that the partition below backs the open `cryptroot` mapping. Compare `lsblk -f` with `sudo cryptsetup status cryptroot`. Stop on a mismatch.
+**Stop if Secure Boot enforcement is off.** Complete [Secure Boot enrollment](secure-boot.md) first. Confirm enforcement with `bootctl status` and boot both signed generations. Keep trusted rescue media available. At the ThinkPad console, verify that the partition below backs the open `cryptroot` mapping. Compare `lsblk -f` with `sudo cryptsetup status cryptroot`. Stop on a mismatch.
 
 ```sh
 volume=/dev/disk/by-partlabel/disk-thinkpad-encrypted
