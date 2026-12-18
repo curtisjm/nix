@@ -98,8 +98,10 @@ reject() {
 }
 
 ln -s missing "$example/broken.md"
+echo '[Another](missing.md)' >"$example/other.md"
 reject broken.md
-rm "$example/broken.md"
+grep -F 'other.md: broken link "missing.md"' errors
+rm "$example/broken.md" "$example/other.md"
 printf '%s\n' --- 'name: example' 'description: |' --- >"$example/SKILL.md"
 reject 'description is empty'
 printf '%s\n' --- 'name: example' 'description: Text' >"$example/SKILL.md"

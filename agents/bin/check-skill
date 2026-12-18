@@ -59,11 +59,23 @@ def references(md, directory):
 
 
 def markdown(directory):
-    for item in directory.iterdir():
+    for item in sorted(directory.iterdir()):
         if item.is_dir() and not item.is_symlink():
             yield from markdown(item)
         elif item.suffix == ".md":
             yield item
+
+
+def report(path, issues):
+    try:
+        messages = sorted(set(issues))
+    except (OSError, UnicodeError) as error:
+        messages = [str(error)]
+    except yaml.YAMLError:
+        messages = ["invalid YAML frontmatter"]
+    for message in messages:
+        print(f"{path}: {message}")
+    return bool(messages)
 
 
 if len(sys.argv) < 2:
@@ -72,15 +84,11 @@ if len(sys.argv) < 2:
 failed = False
 for directory in map(Path, sys.argv[1:]):
     skill = directory / "SKILL.md"
+    failed |= report(skill, header(skill, directory.name))
     try:
-        for issue in header(skill, directory.name):
-            print(f"{skill}: {issue}")
-            failed = True
         for md in markdown(directory):
-            for issue in sorted(set(references(md, directory))):
-                print(f"{md}: {issue}")
-                failed = True
-    except (OSError, UnicodeError, yaml.YAMLError) as error:
+            failed |= report(md, references(md, directory))
+    except OSError as error:
         print(f"{directory}: {error}")
         failed = True
 sys.exit(int(failed))
