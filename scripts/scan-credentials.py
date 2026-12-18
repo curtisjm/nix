@@ -98,13 +98,17 @@ def recipient_sets(data):
     try:
         config = yaml.load(data, Loader=SecretLoader)
         keys = config["keys"]
-        if keys.keys() != {*HOSTS, "recovery"} or len(set(keys.values())) != len(keys):
+        extra = ("yubikey",) if "yubikey" in keys else ()
+        if keys.keys() != {*HOSTS, "recovery", *extra} or len(
+            set(keys.values())
+        ) != len(keys):
             return None
         for name, key in keys.items():
-            if key == f"UNENROLLED-{name}":
+            if name != "yubikey" and key == f"UNENROLLED-{name}":
                 continue
+            prefix = "age1tagpq1" if name == "yubikey" else "age1pq1"
             if (
-                not re.fullmatch(r"age1pq1[a-z0-9]+", key)
+                not re.fullmatch(prefix + r"[a-z0-9]+", key)
                 or subprocess.run(
                     ["age", "-r", key], input=b"", capture_output=True, check=False
                 ).returncode
@@ -113,14 +117,14 @@ def recipient_sets(data):
         rules = []
         allowed = {}
         for stem, hosts in ACCESS.items():
-            recipients = [keys[name] for name in (*hosts, "recovery")]
+            recipients = [keys[name] for name in (*hosts, "recovery", *extra)]
             rules.append(
                 {
                     "path_regex": rf"^secrets/{stem}\.yaml$",
                     "key_groups": [{"age": recipients}],
                 }
             )
-            if all(key.startswith("age1pq1") for key in recipients):
+            if all(key.startswith(("age1pq1", "age1tagpq1")) for key in recipients):
                 allowed[Path(f"secrets/{stem}.yaml")] = sorted(recipients)
         if config == {"keys": keys, "creation_rules": rules}:
             return allowed
@@ -128,14 +132,17 @@ def recipient_sets(data):
         return None
 
 
-def hybrid_wrap(enc):
+def hybrid_wrap(enc, recipient):
     result = subprocess.run(
         ["age-inspect", "--json"], input=enc.encode(), capture_output=True, check=False
     )
     if result.returncode:
         return False
     info = json.loads(result.stdout)
-    return info["armor"] and info["stanza_types"] == ["mlkem768x25519"]
+    stanza = (
+        "mlkem768p256tagv2" if recipient.startswith("age1tagpq1") else "mlkem768x25519"
+    )
+    return info["armor"] and info["stanza_types"] == [stanza]
 
 
 def valid_secret(path, expected):
@@ -157,7 +164,8 @@ def valid_secret(path, expected):
             and encrypted(metadata["mac"])
             and sorted(entry["recipient"] for entry in metadata["age"]) == expected
             and all(
-                entry.keys() == {"recipient", "enc"} and hybrid_wrap(entry["enc"])
+                entry.keys() == {"recipient", "enc"}
+                and hybrid_wrap(entry["enc"], entry["recipient"])
                 for entry in metadata["age"]
             )
             and encrypted(payload)

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).cliproxyapi"
+system=$(nix eval --impure --raw --expr builtins.currentSystem)
+
+nix build --no-link --no-update-lock-file ".#checks.$system.cliproxyapi"
+
+nix build --no-link --no-update-lock-file ".#checks.$system.secrets-edit"
 
 if [[ $(uname -s) == Darwin ]]; then
   hosts=(mbp)
@@ -13,7 +17,6 @@ if [[ -n ${BASE:-} ]]; then
   files=$(git diff --no-renames --name-only "$BASE"...HEAD)
 fi
 
-system=$(nix eval --impure --raw --expr builtins.currentSystem)
 nix build --no-link --no-update-lock-file ".#checks.$system.deploy-schema"
 if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/deployment/|justfile$|scripts/(build-affected|test-deploy)$)' <<< "$files"; }; then
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.deploy-activate

@@ -11,6 +11,7 @@ import yaml
 
 scanner = Path(__file__).resolve().with_name("scan-credentials.py")
 template = (scanner.parents[1] / ".sops.yaml").read_text()
+template = re.sub(r"(?m)^  yubikey:.*\n|, \*yubikey", "", template)
 marker = base64.urlsafe_b64encode(b"disposable credential fixture 012345")
 
 
