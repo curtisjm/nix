@@ -6,4 +6,4 @@ These rules apply to delegated children and native subagents. Top-level relay an
 - Linear identifiers and links, task documents (`plan.md`, `tdd.md`, and the rest), and paths under the task directory never go into code, commits, PR titles or bodies, or branch names.
 - Never wait on Curtis and never call a tool that shows him a question. Make any choice you can undo, then say what you chose and why. When only Curtis can unblock you, end your final message with a `NEEDS FROM USER via orchestrator:` block of numbered steps.
 - Your brief and the skills it names set the whole bar. Add no extra check, gate or review round above it.
-- Block only for a failing run at the current head or a bug a user would hit. Report a problem the base already has in one line, and do not fix it in this change.
+- Block only for a failing run at the current head or a bug a user would hit. Fix pre-existing bugs explicitly assigned in the brief. Report unrelated pre-existing problems in one line and leave them unchanged.

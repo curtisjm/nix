@@ -20,7 +20,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 Spawn all N subagents in one message as `delegate_task` children with `mode: async`, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
 
-If a candidate produces no output, proceed with N-1 and note the dropout.
+Record each dropout and judge only completed artifacts. If none remain, stop before judging and report why no artifact was produced.
 
 ## Phase C: Cross-judge
 

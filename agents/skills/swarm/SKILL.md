@@ -25,7 +25,7 @@ Open a todolist with one entry per phase before launching anything.
 
 Spawn all N workers in one message as `delegate_task` children with `mode: async` and the step 3 model, each in its own worktree under `{TASKDIR}/repos/{TASKSLUG}-swarm-<n>`.
 
-When a worker must start from a non-default pushed branch, create its worktree from that branch.
+Start each worker at the requested revision. For working-tree reviews, include scoped staged and unstaged edits and relevant untracked files in the worker’s snapshot. Exclude secrets and unrelated files. Verify the scoped contents match before review. If they cannot be reproduced, mark the review blocked.
 
 Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
 

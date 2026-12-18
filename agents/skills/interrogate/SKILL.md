@@ -16,11 +16,11 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with three changes. In place of arena's runners, spawn one adversary per model family that `orchestrator_capabilities` reports as able to run child tasks (today Claude and Codex), each on the highest tier model of its family (the Fable tier on Claude, the Astra tier on Codex; newest version from `orchestrator_capabilities`) at `medium` reasoning. The user may overrule the default and name a single model; then spawn one adversary on that model. Copy the scope's uncommitted changes into each worktree. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
 
-> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree and report the working directory. Preserve the repro and reviewed snapshot until verification finishes. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
 ## Verify
 
-Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
+Inspect each repro before running it. Rerun the command in the reported directory on the reviewed snapshot, or reproduce that context in a disposable copy. Record missing evidence or an unsafe repro as unverified. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
 
 Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
 
