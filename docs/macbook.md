@@ -6,7 +6,7 @@ The MacBook uses nix-darwin for system preferences, Home Manager for the develop
 
 **Activation uses Homebrew’s `zap` cleanup. It can remove unlisted applications and their data.** Back up any settings you want to keep. Review the proposed removals on the MacBook before activating a generation.
 
-1. Check who manages the Nix daemon. This configuration sets `nix.enable = false` so the existing installer retains ownership. Confirm that Nix and Homebrew under `/opt/homebrew` both work.
+1. Check who manages the Nix daemon. This configuration sets `nix.enable = false` so the existing installer retains ownership. Run `nix store info --json` as Curtis and confirm that `trusted` is false. Confirm that Nix and Homebrew under `/opt/homebrew` both work.
 2. From the fleet checkout, run the preview below. It writes a temporary Brewfile and declines cleanup. [Homebrew](https://docs.brew.sh/Manpage#bundle-cleanup) can return status 1 when it lists removals. Investigate any other errors before proceeding.
 
 ```sh
@@ -21,6 +21,7 @@ rm -f "$brewfile"
 
 ## Check the first login
 
+- Check that the macOS application firewall is on. After SSH enrollment, test tailnet access and confirm that direct LAN access fails.
 - Confirm the default browser in System Settings. macOS may require launching Helium first.
 - Check Accessibility permissions for yabai and skhd. Test Option with H, J, K and L to move focus. Hold Shift as well to move the window.
 - Check the [Space bindings](../modules/features/macos/windows.nix) with Option to focus and Shift + Option to move a window. The configuration keeps native Spaces and disables automatic rearrangement. The existing global Space shortcuts take precedence over some Option accents and terminal Meta shortcuts.

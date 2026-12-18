@@ -23,12 +23,9 @@
         ApplePressAndHoldEnabled = false;
         NSAutomaticWindowAnimationsEnabled = false;
       };
-      loginwindow.GuestEnabled = false;
       finder.AppleShowAllExtensions = true;
       universalaccess.reduceMotion = true;
     };
-
-    security.pam.services.sudo_local.touchIdAuth = true;
 
     home-manager.users.curtis =
       { lib, ... }:

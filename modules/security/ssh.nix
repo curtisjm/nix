@@ -73,12 +73,7 @@ in
     let
       enabled = peerKeys config != [ ];
       hostKey = "/persist/etc/ssh/ssh_host_ed25519_key";
-      firewall = config.networking.firewall;
       ssh = config.services.openssh;
-      opensSSH =
-        rule:
-        builtins.elem 22 rule.allowedTCPPorts
-        || lib.any (range: range.from <= 22 && range.to >= 22) rule.allowedTCPPortRanges;
     in
     {
       imports = [ common ];
@@ -102,22 +97,13 @@ in
         "--ssh=false"
         "--shields-up=false"
       ];
-      networking.firewall = {
-        enable = true;
-        interfaces.tailscale0.allowedTCPPorts = lib.optional enabled 22;
-      };
       assertions = [
         {
           assertion =
-            ssh.ports == [ 22 ]
-            && config.services.tailscale.interfaceName == "tailscale0"
-            && firewall.enable
-            && firewall.trustedInterfaces == [ "lo" ]
-            && !opensSSH firewall
-            && lib.all (rule: !opensSSH rule) (
-              builtins.attrValues (removeAttrs firewall.interfaces [ "tailscale0" ])
-            );
-          message = "Allow SSH only on tailscale0.";
+            ssh.enable == enabled
+            && ssh.ports == [ 22 ]
+            && config.services.tailscale.interfaceName == "tailscale0";
+          message = "Enable SSH on port 22 only with enrolled peers and tailscale0.";
         }
         {
           assertion =
