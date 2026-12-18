@@ -15,8 +15,8 @@ fi
 
 system=$(nix eval --impure --raw --expr builtins.currentSystem)
 nix build --no-link --no-update-lock-file ".#checks.$system.deploy-schema"
-if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/deployment/|justfile$|scripts/(build-affected|test-deploy)$)' <<< "$files"; }; then
-  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.deploy-activate
+if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/deployment/|modules/checks/deploy-vm\.nix$|justfile$|scripts/(build-affected|test-deploy)$)' <<< "$files"; }; then
+  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.deploy-activate .#checks.x86_64-linux.deploy-vm
 fi
 
 if [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/features/(neovim|development)/|scripts/build-affected$)' <<< "$files"; then
