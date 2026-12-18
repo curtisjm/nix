@@ -32,7 +32,6 @@
         proton-vpn
         proton-pass
 
-        btop
         fastfetch
         yt-dlp
       ];
