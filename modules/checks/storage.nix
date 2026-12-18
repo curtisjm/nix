@@ -6,6 +6,8 @@
 }:
 let
   inherit (self.modules) nixos;
+  thinkpad = self.nixosConfigurations.thinkpad.config;
+  installer = thinkpad.system.build.installBootLoader;
   subvol = name: {
     device = "/dev/vda";
     fsType = "btrfs";
@@ -28,12 +30,14 @@ in
             inputs.impermanence.nixosModules.impermanence
             nixos.impermanence
             nixos.root-rotation
+            nixos.secure-boot
             nixos.storage-monitoring
             nixos.temporary-storage
           ];
 
           virtualisation = {
             memorySize = 1536;
+            additionalPaths = [ installer ];
             diskImage = null;
             useDefaultFilesystems = false;
             emptyDiskImages = [
@@ -42,6 +46,7 @@ in
             ];
             fileSystems = {
               "/" = subvol "root";
+              "/boot" = subvol "esp";
               "/home" = subvol "home";
               "/persist" = subvol "persist";
               "/nix" = subvol "nix";
@@ -82,7 +87,7 @@ in
                 mkfs.btrfs /dev/vda
                 mkdir -p /run/provision
                 mount -t btrfs /dev/vda /run/provision
-                for s in root home nix persist logs tmp vartmp; do
+                for s in root esp home nix persist logs tmp vartmp; do
                   btrfs subvolume create /run/provision/$s
                 done
                 umount /run/provision
@@ -93,6 +98,8 @@ in
           environment.systemPackages = [
             pkgs.btrfs-progs
             pkgs.util-linux
+            pkgs.openssl
+            pkgs.sbsigntool
           ];
           system.stateVersion = "26.11";
         };
@@ -125,6 +132,23 @@ in
                               "journalctl -u storage-pressure | grep 'Low free inodes on /scratch'")
               machine.succeed("rm -f /scratch/item*")
 
+          sign = "${installer} /run/current-system"
+          db = "/var/lib/sbctl/keys/db"
+          verify = f"sbverify --cert {db}/db.pem /boot/EFI"
+          profile = "/nix/var/nix/profiles/system"
+          with subtest("missing or exposed signing keys cannot install a generation"):
+              machine.succeed("test $(stat -c %u:%g:%a /var/lib/sbctl) = 0:0:700",
+                              f"mkdir -p {db} /nix/var/nix/profiles",
+                              f"ln -sfn /run/current-system {profile}-1-link")
+              machine.fail(sign)
+              machine.succeed(f"cd {db} && openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=fixture "
+                              "-keyout db.key -out db.pem 2>/dev/null",
+                              f"chmod 644 {db}/db.key")
+              machine.fail(sign)
+              machine.succeed("test ! -e /boot/EFI", f"chmod 400 {db}/db.key", sign,
+                              f"{verify}/BOOT/BOOTX64.EFI", f"{verify}/systemd/systemd-bootx64.efi",
+                              f"{verify}/Linux/nixos-generation-1-*.efi")
+
           for _ in range(2):
               machine.succeed("touch /discard-me")
               machine.reboot()
@@ -132,9 +156,19 @@ in
               machine.succeed("test ! -e /discard-me", f"ls {markers}")
               assert identity == machine.succeed("cat /etc/machine-id").strip()
 
+          with subtest("the original key signs a second entry after root rotation"):
+              machine.succeed(f"{verify}/Linux/nixos-generation-1-*.efi",
+                              f"ln -sfn /run/current-system {profile}-2-link", sign,
+                              f"{verify}/Linux/nixos-generation-1-*.efi",
+                              f"{verify}/Linux/nixos-generation-2-*.efi")
+              machine.succeed("mount -t tmpfs tmpfs /persist")
+              machine.fail(sign)
+              machine.succeed("umount /persist")
+
           with subtest("only retired subvolumes older than 30 days are pruned"):
               machine.succeed("mkdir /run/inspect; mount -o subvolid=5 /dev/vda /run/inspect")
               old = "/run/inspect/old_roots"
+              machine.fail(f"ls {old}/*{db}/db.key")
               expired = f"{old}/1000000000-00000000-0000-0000-0000-000000000000"
               link = f"{old}/1000000001-00000000-0000-0000-0000-000000000000"
               machine.succeed(f"btrfs subvolume create {expired}", f"btrfs subvolume create {expired}/nested")
