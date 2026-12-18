@@ -2,7 +2,7 @@
 
 This flake defines three NixOS machines and one Mac. Each host selects its roles and activates its Home Manager configuration with the system.
 
-**The configurations are under construction.** Disk layouts, credentials, and remote access are incomplete. Do not install or activate this revision.
+**Before installation**, verify the target disk and test recovery from backup. The checkout ships without enrolled credentials or SSH peers. Complete the [Linux provisioning steps](docs/provisioning.md) and review [ThinkPad boot signing](docs/secure-boot.md) before installing Linux. On the [MacBook](docs/macbook.md), preview Homebrew removals before activation.
 
 ## Machines
 
@@ -21,17 +21,25 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 
 [Home Manager checks](modules/checks/home.nix) expose each user's activation package on the matching platform. The check builds the same package the system activates.
 
-## Further reading
+## Operations
 
-- [Switch themes and retry failed reloads](docs/themes.md)
+- [Restore user data and verify first login](docs/recovery.md)
 - [Storage layouts and recovery](docs/storage.md)
 - [Update a laptop or deploy to a server](docs/operations.md)
 - [Enroll SOPS recipients](docs/secrets.md)
 - [Connect over the tailnet](docs/ssh.md)
+- [Review firewall and privilege settings](docs/security.md)
+
+## Daily use
+
+- [Use ThinkPad shortcuts and screen capture](docs/desktop.md)
+- [Switch themes and retry failed reloads](docs/themes.md)
+- [Check GTK and Qt theme support](docs/toolkit.md)
+- [Change terminal and coding client colors](docs/cli-colors.md)
+- [Configure agent integrations](docs/agent-integrations.md)
 - [Navigate and format code in Neovim](docs/neovim.md)
-- [How projects select their toolchains](docs/adr/0003-project-toolchains.md)
-- [How to check a change](AGENTS.md)
-- [Why hosts select named modules](docs/adr/0001-host-selection.md)
-- [Why Home Manager runs with the system](docs/adr/0002-integrated-home.md)
-- [Agent integrations by machine](docs/agent-integrations.md)
-- [Why machines select integrations](docs/adr/0004-machine-integrations.md)
+
+## Contributing
+
+- [Check a change](AGENTS.md)
+- [Read the architecture decisions](docs/adr)
