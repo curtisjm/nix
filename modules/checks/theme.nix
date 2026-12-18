@@ -9,6 +9,7 @@
         else
           self.nixosConfigurations.office-server;
       laptop = if pkgs.stdenv.hostPlatform.isDarwin then host else self.nixosConfigurations.thinkpad;
+      laptopFiles = laptop.config.home-manager.users.curtis.xdg.dataFile;
       home = host.config.home-manager.users.curtis;
       cfg = home.fleet.theme;
       rollback = import ../features/theme/_lib/catalog.nix {
@@ -47,13 +48,21 @@
               pkgs.jq
             ];
             catalog = home.xdg.dataFile."fleet/themes".source;
-            reading = laptop.config.home-manager.users.curtis.xdg.dataFile."fleet/themes".source;
+            laptopCatalog = laptopFiles."fleet/themes".source;
+            gtkStyles = pkgs.linkFarm "gtk-styles" (
+              pkgs.lib.mapAttrs (_: file: file.source) (
+                pkgs.lib.filterAttrs (path: _: pkgs.lib.hasPrefix "themes/fleet-" path) laptopFiles
+              )
+            );
             inherit rollback;
           }
           ''
-            for variant in "$reading"/*/{true,false}/*; do
+            for variant in "$laptopCatalog"/*/{true,false}/*; do
               grep -q -- '--background-primary: #' "$variant/obsidian.css" || exit 1
               ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+                style=$(cat "$variant/gtk-theme")
+                grep -q '@define-color window_bg_color #' "$gtkStyles/themes/$style/gtk-3.0/gtk.css"
+                grep -q -- '--window-bg-color: #' "$variant/gtk4.css"
                 grep -q '^set default-bg "#' "$variant/zathurarc" || exit 1
               ''}
             done
