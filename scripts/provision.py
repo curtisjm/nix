@@ -38,7 +38,7 @@ def connection(args, directory):
         not (ip.is_loopback or ip.is_unspecified or ip in ipaddress.ip_network("100.64.0.0/10")),
         "Use an address reachable independently of Tailscale",
     )
-    line = output("ssh-keyscan", "-T", "5", "-t", "ed25519", args.address)
+    line = output("ssh-keyscan", "-q", "-T", "5", "-t", "ed25519", args.address)
     require(
         re.fullmatch(re.escape(args.address) + r" ssh-ed25519 [A-Za-z0-9+/=]+", line),
         "Expected exactly one Ed25519 installer key",

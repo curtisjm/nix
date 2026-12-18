@@ -129,7 +129,13 @@ esac
     tool("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", "installer")
     installer = tool("ssh-keygen", "-lf", "installer.pub").decode().split()[1]
     stub(
-        "ssh-keyscan", 'echo scan >>events; read -r algo pub <installer.pub; echo "$IP $algo $pub"'
+        "ssh-keyscan",
+        r"""
+echo scan >>events
+[[ " $* " == *" -q "* ]] || echo "# $IP:22 SSH-2.0-OpenSSH"
+read -r algo pub <installer.pub
+echo "$IP $algo $pub"
+""",
     )
     stub(
         "ssh",
