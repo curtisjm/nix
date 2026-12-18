@@ -51,6 +51,7 @@ status tokyo-night-moon false orbit
 test ! -e "$current/fleet.json"
 editor tokyonight-moon "222436 c8d3f5 2a4556 91bbff c53b53"
 test "$(nvim --headless --server "$sock" --remote-expr 'luaeval("require(\"tokyonight.colors\").setup({style=\"moon\"}).bg_float")')" = "#112233"
+test "$(nvim --headless --server "$sock" --remote-expr 'printf("%06x", nvim_get_hl(0, {"name":"Visual","link":v:false}).bg)')" = "334455"
 ln -s "$sock" "$XDG_STATE_HOME/fleet/editors/99999999"
 fleet-theme restore
 test ! -L "$XDG_STATE_HOME/fleet/editors/99999999"

@@ -10,7 +10,12 @@ local function apply()
     require("tokyonight.colors").styles.moon = function()
       return vim.tbl_deep_extend("force", require("tokyonight.colors.moon"), theme.palette or {})
     end
-    require("tokyonight").setup({ style = "moon", cache = false })
+    require("tokyonight").setup({
+      style = "moon", cache = false,
+      on_colors = function(colors)
+        for key, value in pairs(theme.palette or {}) do colors[key] = value end
+      end,
+    })
   elseif theme.colorscheme == "everforest" then
     vim.g.everforest_background = theme.background
     vim.g.everforest_colors_override = theme.palette

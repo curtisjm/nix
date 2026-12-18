@@ -14,6 +14,7 @@
         inherit pkgs;
         inherit (cfg) default;
         themes.tokyo-night-moon = pkgs.lib.recursiveUpdate cfg.themes.tokyo-night-moon {
+          editor.palette.bg_visual = "#334455";
           editor.palette.bg_dark = "#112233";
           editor.palette.blue = "#91bbff";
         };
