@@ -13,6 +13,10 @@
           self.darwinConfigurations.mbp
         else
           self.nixosConfigurations.office-server;
+      files = host.config.home-manager.users.curtis.home.file;
+      rendered = lib.filterAttrs (
+        _: file: builtins.match "[.](claude|codex)/agents/.*" file.target != null
+      ) files;
       fixtures = ./_agent-fixtures;
       vendor = {
         root = fixtures + "/vendor";
@@ -117,11 +121,21 @@
               pkgs.diffutils
               pkgs.findutils
             ];
-            resources = host.config.home-manager.users.curtis.home.file.".local/share/agents".source;
+            definitions = pkgs.writeText "definitions.json" (
+              builtins.toJSON (import ../features/agents/_definitions.nix lib)
+            );
+            clients = pkgs.linkFarm "client-definitions" (
+              lib.mapAttrsToList (_: file: {
+                name = file.target;
+                path = file.source;
+              }) rendered
+            );
+            resources = files.".local/share/agents".source;
             first = generation (fixtures + "/first") { inherit vendor; };
             second = generation (fixtures + "/second") { };
           }
           ''
+            ${lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))} ${./agent-definitions.py}
             bash ${./agent-deployment.sh}
             touch "$out"
           '';
