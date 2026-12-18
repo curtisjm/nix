@@ -19,6 +19,7 @@ in
         content = {
           type = "luks";
           name = "cryptroot";
+          settings.crypttabExtraOpts = [ "tpm2-device=auto" ];
           extraFormatArgs = [
             "--type"
             "luks2"
