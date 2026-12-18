@@ -14,9 +14,11 @@
         inherit pkgs;
         inherit (cfg) default;
         themes.tokyo-night-moon = pkgs.lib.recursiveUpdate cfg.themes.tokyo-night-moon {
-          editor.palette.bg_visual = "#334455";
-          editor.palette.bg_dark = "#112233";
-          editor.palette.blue = "#91bbff";
+          editor.palette = {
+            bg_visual = "#334455";
+            bg_dark = "#112233";
+            blue = "#91bbff";
+          };
         };
         apps = {
           inherit (cfg.apps) neovim;

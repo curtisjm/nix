@@ -13,7 +13,9 @@ local function apply()
     require("tokyonight").setup({
       style = "moon", cache = false,
       on_colors = function(colors)
-        for key, value in pairs(theme.palette or {}) do colors[key] = value end
+        for key, value in pairs(theme.palette or {}) do
+          colors[key] = type(value) == "table" and vim.tbl_deep_extend("force", colors[key] or {}, value) or value
+        end
       end,
     })
   elseif theme.colorscheme == "everforest" then
