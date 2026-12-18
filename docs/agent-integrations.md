@@ -20,6 +20,14 @@ Each host selects groups through `fleet.agents.mcp.groups`. The shared group app
 
 Codex disables apps in its user settings and system requirements. Claude Code disables web connectors and plugin sync. These settings cover the managed clients. The generated file checks cannot confirm the tools a signed-in session receives from its host.
 
+## Connect Claude Code
+
+Each machine runs its own CLIProxyAPI service on `127.0.0.1:8317`. Claude Code reads the local endpoint and key helper from its settings. Other clients keep their own provider settings.
+
+Sign in separately on each machine. The service keeps the local key in `~/.local/state/cliproxyapi/config.yaml` and account state in the adjacent `auth` directory. Restarting the service rewrites the endpoint settings and preserves both the key and the account state. Keep this directory private.
+
+On Linux, check `systemctl --user status cliproxyapi`. On the MacBook, check `launchctl list | grep cliproxyapi` after signing in to macOS. If the helper reports a missing key, check the service before starting a new Claude Code session.
+
 ## Run a review
 
 Run `roborev review --wait HEAD` for a single review in any repository. The fleet default is Codex. A repository can choose a different reviewer with `review_agent` in `.roborev.toml`.

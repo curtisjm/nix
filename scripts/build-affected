@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).cliproxyapi"
+
 if [[ $(uname -s) == Darwin ]]; then
   hosts=(mbp)
 else
