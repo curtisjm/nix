@@ -6,10 +6,18 @@ let
   };
 in
 {
+  flake.modules.nixos.account = {
+    imports = [ self.modules.nixos.secrets ];
+    users.users.curtis = {
+      isNormalUser = true;
+      extraGroups = [ "wheel" ];
+    };
+  };
+
   flake.modules.nixos.base = {
     system.stateVersion = "26.11";
     imports = [
-      self.modules.nixos.secrets
+      self.modules.nixos.account
       inputs.home-manager.nixosModules.home-manager
       self.modules.nixos.maintenance
       inputs.impermanence.nixosModules.impermanence
@@ -23,10 +31,6 @@ in
       "flakes"
     ];
     time.timeZone = "America/Los_Angeles";
-    users.users.curtis = {
-      isNormalUser = true;
-      extraGroups = [ "wheel" ];
-    };
     home-manager = home // {
       users.curtis.home.stateVersion = "26.11";
     };

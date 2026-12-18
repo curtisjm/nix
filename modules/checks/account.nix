@@ -8,12 +8,8 @@
         requiredFeatures.kvm = false;
         node.specialArgs.fleetHostFile = "/persist/machine.yaml";
         nodes.machine = {
-          imports = [ self.modules.nixos.secrets ];
+          imports = [ self.modules.nixos.account ];
           system.stateVersion = "26.11";
-          users.users.curtis = {
-            isNormalUser = true;
-            extraGroups = [ "wheel" ];
-          };
           sops.validateSopsFiles = false;
           virtualisation = {
             diskImage = null;
