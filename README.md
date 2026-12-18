@@ -11,7 +11,7 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 | [thinkpad](modules/hosts/thinkpad/default.nix) | x86_64 Linux | Laptop workstation |
 | [mbp](modules/hosts/mbp/default.nix) | Apple silicon | macOS workstation with an existing Nix daemon |
 | [office-server](modules/hosts/office-server/default.nix) | x86_64 Linux | Office development server in a Proxmox VM |
-| [home-server](modules/hosts/home-server/default.nix) | x86_64 Linux, provisional | Home development server pending hardware inventory |
+| [home-server](modules/hosts/home-server/default.nix) | x86_64 Linux | Home development server with a Ryzen 7 3700X and one 500 GB NVMe SSD |
 
 ## Module structure
 
