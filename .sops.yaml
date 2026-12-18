@@ -1,0 +1,29 @@
+keys:
+  thinkpad: &thinkpad UNENROLLED-thinkpad
+  mbp: &mbp UNENROLLED-mbp
+  office-server: &office-server UNENROLLED-office-server
+  home-server: &home-server UNENROLLED-home-server
+  recovery: &recovery UNENROLLED-recovery
+
+creation_rules:
+  - path_regex: '^secrets/shared\.yaml$'
+    key_groups:
+      - age: [*thinkpad, *mbp, *office-server, *home-server, *recovery]
+  - path_regex: '^secrets/work\.yaml$'
+    key_groups:
+      - age: [*thinkpad, *mbp, *office-server, *recovery]
+  - path_regex: '^secrets/personal\.yaml$'
+    key_groups:
+      - age: [*thinkpad, *mbp, *home-server, *recovery]
+  - path_regex: '^secrets/hosts/thinkpad\.yaml$'
+    key_groups:
+      - age: [*thinkpad, *recovery]
+  - path_regex: '^secrets/hosts/mbp\.yaml$'
+    key_groups:
+      - age: [*mbp, *recovery]
+  - path_regex: '^secrets/hosts/office-server\.yaml$'
+    key_groups:
+      - age: [*office-server, *recovery]
+  - path_regex: '^secrets/hosts/home-server\.yaml$'
+    key_groups:
+      - age: [*home-server, *recovery]
