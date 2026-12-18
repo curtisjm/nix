@@ -20,6 +20,10 @@ if [[ $(uname -s) == Linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.storage
 fi
 
+if [[ $(uname -s) == Linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/(security/containers|checks/containers|roles/development)\.nix$)' <<< "$files"; }; then
+  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.containers
+fi
+
 for host in "${hosts[@]}"; do
   if [[ -n ${BASE:-} ]]; then
     changed=false

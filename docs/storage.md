@@ -38,3 +38,11 @@ Use `with-scratch pytest` or `with-scratch make test` for jobs that create large
 Keep worktrees and outputs outside the job directory. The wrapper removes the directory when the command exits, including after a failure. A directory lock protects running jobs from age-based cleanup. Abandoned files become eligible for cleanup after one day.
 
 Run `journalctl -u storage-pressure` to inspect free space and inode counts. The timer checks every 15 minutes and reports usage of 90% or higher. Nix builds use `/nix/var/nix/builds`.
+
+## Docker data and access
+
+The three Linux hosts keep Docker images, named volumes and containerd state under `/persist`. Docker requires that mount before startup. Include named volumes in your backup plan.
+
+Curtis can use the system Docker socket from local and SSH sessions. That access grants effective root privileges. Only run trusted Compose files and give the socket to containers you trust with the host.
+
+Docker and Compose bind published ports to IPv4 loopback by default on the built-in bridge and newly created bridge networks. For example, `8080:80` serves the host at `127.0.0.1:8080`. An explicit host IP overrides the default. Check the listener before sharing a service. Existing networks keep their original settings.
