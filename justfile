@@ -4,6 +4,7 @@ default:
 check:
     python3 scripts/scan-credentials.py ci
     python3 scripts/test-scan-credentials.py
+    if [ "$(uname -s)" = Linux ]; then python3 scripts/test-provision.py; fi
     bash scripts/test-deploy
     nix flake check --all-systems --no-build --no-update-lock-file
     nix eval --raw .#darwinConfigurations.mbp.system.drvPath >/dev/null
