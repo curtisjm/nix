@@ -1,9 +1,6 @@
 { lib, ... }:
 let
-  root = ../../../agents/definitions;
-  definitions = lib.mapAttrs (name: _: import (root + "/${name}")) (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir root)
-  );
+  definitions = import ./_definitions.nix lib;
   forClient = client: lib.filterAttrs (_: definition: builtins.hasAttr client definition) definitions;
 in
 {

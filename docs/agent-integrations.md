@@ -61,3 +61,5 @@ Changing Git branches leaves active skills unchanged. Activate the new system ge
 Edit the shared prompt under [agents/definitions](../agents/definitions). The directory name identifies the role. Its `default.nix` supplies the description and selects the clients. An empty client attribute set uses that client's defaults. Omit the client to skip it.
 
 Claude Code reads Markdown and Codex reads TOML. The [renderer](../modules/features/agents/definitions.nix) leaves tool permissions and MCP registrations with the parent session. A researcher can use Linear when the parent offers it. The definition grants no access on its own.
+
+The research prompts ask agents to work read-only. The parent session enforces permissions. For a hard restriction, start the parent with the required sandbox and tool permissions.
