@@ -9,11 +9,10 @@ in
       inherit (config) nix users;
       inherit (config.security) sudo;
       inherit (config.boot.kernel) sysctl;
-      privileged = [
-        "docker"
-        "wheel"
-      ]
-      ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
+      privileged =
+        [ "wheel" ]
+        ++ lib.optional config.virtualisation.docker.enable "docker"
+        ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
     in
     {
       assertions = [

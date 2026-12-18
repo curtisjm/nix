@@ -15,7 +15,6 @@
         };
       }
       // lib.optionalAttrs config.virtualisation.libvirtd.enable {
-        # Guests on libvirt's default NAT bridge need DNS and DHCP.
         virbr0 = closed // {
           allowedTCPPorts = [ 53 ];
           allowedUDPPorts = [
