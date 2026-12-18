@@ -13,7 +13,7 @@ check:
     deadnix --fail flake.nix modules
     actionlint
     nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-deployment"
-    if [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = x86_64-linux ]; then nix build --no-link --no-update-lock-file .#checks.x86_64-linux.roborev; fi
+    if [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = x86_64-linux ]; then nix build --no-link --no-update-lock-file .#checks.x86_64-linux.roborev .#checks.x86_64-linux.ssh; fi
 
 check-host host:
     #!/usr/bin/env bash

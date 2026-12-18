@@ -12,6 +12,7 @@ in
       self.modules.nixos.secrets
       inputs.home-manager.nixosModules.home-manager
       self.modules.nixos.maintenance
+      self.modules.nixos.ssh
       inputs.impermanence.nixosModules.impermanence
       self.modules.nixos.impermanence
       self.modules.nixos.temporary-storage
@@ -37,6 +38,7 @@ in
       inputs.home-manager.darwinModules.home-manager
       self.modules.darwin.maintenance
       self.modules.darwin.secrets
+      self.modules.darwin.ssh
     ];
     nix.enable = false;
     users.users.curtis.home = "/Users/curtis";
