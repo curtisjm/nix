@@ -17,6 +17,7 @@ in
     homeManager.development = {
       imports = [
         self.modules.homeManager.shell
+        self.modules.homeManager.theme
         self.modules.homeManager.developmentTools
         self.modules.homeManager.neovim
       ];
