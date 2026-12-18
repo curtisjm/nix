@@ -10,6 +10,8 @@ in
     system.stateVersion = "26.11";
     imports = [
       self.modules.nixos.account
+      self.modules.nixos.baseline
+      self.modules.nixos.firewall
       inputs.home-manager.nixosModules.home-manager
       self.modules.nixos.maintenance
       self.modules.nixos.ssh
@@ -32,6 +34,7 @@ in
   flake.modules.darwin.base = {
     imports = [
       inputs.home-manager.darwinModules.home-manager
+      self.modules.darwin.baseline
       self.modules.darwin.maintenance
       self.modules.darwin.secrets
       self.modules.darwin.ssh

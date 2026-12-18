@@ -38,13 +38,5 @@ in
           ln -sfn ../default.xml autostart/default.xml
         '';
       };
-
-      networking.firewall.interfaces.virbr0 = {
-        allowedTCPPorts = [ 53 ];
-        allowedUDPPorts = [
-          53
-          67
-        ];
-      };
     };
 }
