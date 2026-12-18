@@ -21,6 +21,7 @@
           config.programs.noctalia.package
           pkgs.coreutils
           pkgs.gpu-screen-recorder
+          pkgs.libnotify
           pkgs.systemd
         ];
         text = ''

@@ -9,11 +9,13 @@
       for slot = 1, displays.slots do
         local key = tostring(slot % 10)
         bind(key, "Focus workspace " .. slot, function()
-          hl.dispatch(hl.dsp.focus({ workspace = displays.local_id(slot) }))
+          local id = displays.local_id(slot)
+          if id then hl.dispatch(hl.dsp.focus({ workspace = id })) end
         end)
         local function move(follow)
           return function()
-            hl.dispatch(hl.dsp.window.move({ workspace = displays.local_id(slot), follow = follow }))
+            local id = displays.local_id(slot)
+            if id then hl.dispatch(hl.dsp.window.move({ workspace = id, follow = follow })) end
           end
         end
         bind("SHIFT + " .. key, "Move and follow to workspace " .. slot, move(true))

@@ -35,10 +35,13 @@ record() {
   mkdir -p "$directory"
   # The portal provides the PipeWire stream shown by Noctalia's privacy widget.
   # A single recorder owns the camera and finalizes the file on SIGINT.
-  systemd-run --user --collect --unit="$unit" --service-type=exec \
+  if ! systemd-run --user --wait --collect --unit="$unit" --service-type=exec \
     --property=PartOf=graphical-session.target --property=KillSignal=SIGINT \
     "$(command -v gpu-screen-recorder)" -w "$source" -f 60 "${inputs[@]}" \
-    -o "$directory/Recording-$(date +%Y%m%d-%H%M%S-%N).mp4"
+    -o "$directory/Recording-$(date +%Y%m%d-%H%M%S-%N).mp4"; then
+    notify-send "Recording failed" "Check journalctl --user -u $unit for details."
+    return 1
+  fi
 }
 
 action=$1

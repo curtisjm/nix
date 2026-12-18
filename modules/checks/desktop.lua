@@ -1,5 +1,3 @@
--- Execute the generated keymaps with two simulated outputs. The real Hyprland
--- parser verifies the Lua API separately, without a compositor or devices.
 local binds, hooks, screens, spaces = {}, {}, {}, {}
 local current, last, count = nil, nil, 0
 local function chord(keys)
@@ -74,6 +72,9 @@ for i = 1, #arg do dofile(arg[i]) end
 assert(press("Print").args == "desktop-capture region")
 assert(press("ALT+Print").args == "desktop-capture record")
 assert(press("SUPER+CTRL+C").args == "desktop-capture menu")
+assert(press("SUPER+1") == nil)
+current = { name = "mirror" }
+assert(press("SUPER+SHIFT+1") == nil)
 local panel, external = connect("eDP-1", "panel"), connect("DP-1", "desk")
 current = external
 for i = 1, 10 do

@@ -8,14 +8,13 @@
       local file = state .. "/hypr-monitors"
       local blocks, attached, rules = {}, {}, {}
 
-      -- Append one display identity per block. Block zero always belongs to the panel.
       local saved = io.open(file)
       if saved then
         for identity in saved:lines() do table.insert(blocks, identity) end
         saved:close()
       end
 
-      local function offset(monitor)
+      local function workspace_block_offset(monitor)
         if monitor.name:match("^eDP") then return 0 end
         local identity = monitor.description
         if monitor.serial == "" then identity = identity .. " " .. monitor.name end
@@ -43,7 +42,7 @@
 
       local function attach(monitor)
         if monitor.is_mirror or attached[monitor.name] then return end
-        local first = offset(monitor) + 1
+        local first = workspace_block_offset(monitor) + 1
         attached[monitor.name] = first
         for id = first, first + slots - 1 do
           rules[id] = hl.workspace_rule({
@@ -86,7 +85,16 @@
 
       local function local_id(slot)
         local monitor = hl.get_active_monitor()
-        return attached[monitor.name] + slot - 1
+        local first = monitor and attached[monitor.name]
+        if first then return first + slot - 1 end
+      end
+
+      local function empty_slot_or_active(target, first, id)
+        for i = 0, slots - 1 do
+          local candidate = hl.get_workspace(first + (id - 1 + i) % slots)
+          if candidate and candidate.is_empty then return candidate end
+        end
+        return target.active_workspace
       end
 
       local function move_workspace(side)
@@ -95,16 +103,7 @@
         if not target or not ws or not ws.id or ws.monitor.name == target.name then return end
         local first = attached[target.name]
         if not first then return end
-        -- Exchange the destination's empty placeholder with the departing workspace.
-        -- If the display is full, exchange the two visible workspaces instead.
-        local destination = target.active_workspace
-        for i = 0, slots - 1 do
-          local candidate = hl.get_workspace(first + (ws.id - 1 + i) % slots)
-          if candidate and candidate.is_empty then
-            destination = candidate
-            break
-          end
-        end
+        local destination = empty_slot_or_active(target, first, ws.id)
         if not destination or not destination.id then return end
         local origin, from, to = ws.monitor.name, ws.id, destination.id
         local spare = (#blocks + 1) * slots + 1
