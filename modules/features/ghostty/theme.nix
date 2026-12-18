@@ -1,0 +1,51 @@
+{
+  flake.modules.homeManager.ghostty =
+    { pkgs, lib, ... }:
+    {
+      fleet.theme.apps.ghostty = {
+        events = [
+          "select"
+          "toggle"
+        ];
+        render =
+          {
+            roles,
+            surfaces,
+            appearance,
+            ...
+          }:
+          {
+            ghostty = ''
+              background = ${roles.bg}
+              foreground = ${roles.fg}
+              cursor-color = ${roles.fg}
+              cursor-text = ${roles.bg}
+              selection-background = ${roles.selection}
+              selection-foreground = ${roles.fg}
+              background-opacity = ${toString surfaces.ghostty.opacity}
+              font-family = ${appearance.font}
+              font-size = ${toString appearance.size}
+              ${lib.concatStringsSep "\n" (lib.imap0 (i: c: "palette = ${toString i}=${c}") roles.ansi)}
+            '';
+          };
+        # The dropdown runs separately from the single-instance GTK app.
+        reload =
+          let
+            # Linux limits the process name of .ghostty-wrapped to 15 bytes.
+            findGhostty =
+              if pkgs.stdenv.hostPlatform.isDarwin then
+                ''/usr/bin/pgrep -u "$UID" -fx '/Applications/Ghostty[.]app/Contents/MacOS/ghostty' ''
+              else
+                ''${pkgs.procps}/bin/pgrep -u "$UID" --signal USR2 --require-handler -x 'ghostty|[.]ghostty-wrappe' '';
+          in
+          ''
+            if pids=$(${findGhostty}); then
+              kill -USR2 $pids
+            else
+              [ "$?" -eq 1 ] || exit 1
+              echo "ghostty: next launch" >&2
+            fi
+          '';
+      };
+    };
+}

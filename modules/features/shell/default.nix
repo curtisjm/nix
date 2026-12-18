@@ -16,7 +16,6 @@
         lt = "eza --tree --level=2";
       };
     };
-    starship.enable = true;
     atuin = {
       enable = true;
       flags = [ "--disable-up-arrow" ];
