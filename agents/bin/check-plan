@@ -9,7 +9,6 @@ const PR_BLOCKS = ["Automated Verification", "Live Verification"];
 const OPTIONAL_BLOCKS = ["Manual Verification"];
 const PROMOTED = "If promoted after this phase";
 const BOX = /^\s*- \[[ x]\] (.*)$/;
-// The template's own heading separators. The text after them is checked.
 const PHASE_HEAD = /^## Phase (\d+): /;
 const ITEM_HEAD = /^### Item ([0-9A-Za-z][\w-]*)( — )?/;
 

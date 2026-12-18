@@ -47,36 +47,33 @@ origin/*) git fetch origin "+refs/heads/${base#origin/}:refs/remotes/$base" --qu
 esac
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1 || { echo "error: base ref not found: $base" >&2; exit 1; }
 
-# GNU coreutils (Linux, Homebrew gnubin) reads `stat -f` as file system status
-# and `date -r` as a file, so pick the stat and date flags once.
-if stat -c %Y / >/dev/null 2>&1; then
-	stat_fmt=(-c '%Y %n'); fmt_day() { date -d "@$1" '+%Y-%m-%d'; }
-else
-	stat_fmt=(-f '%m %N'); fmt_day() { date -r "$1" '+%Y-%m-%d'; }
-fi
+list_pull_requests() {
+	local raw
+	if command -v origin >/dev/null 2>&1 \
+		&& raw=$(origin pr list --author "@me" --state all --limit 1000 \
+			--json number,status,headRef 2>/dev/null); then
+		printf '%s' "$raw" | jq '[.[] | {number, state: (.status | ascii_downcase), head: .headRef}]' 2>/dev/null
+	elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
+		--json number,state,headRefName 2>/dev/null); then
+		printf '%s' "$raw" | jq '[.[] | {number, state: (.state | ascii_downcase), head: .headRefName}]' 2>/dev/null
+	fi
+}
 
-# PR state by branch, fetched once as [{number, state, head}] with a lowercase
-# state. Origin when its CLI can read this repo's PRs, otherwise gh. Empty when
-# neither can.
+latest_chat_time() {
+	local dir roots=()
+	for dir in "$HOME/.claude/projects" "$HOME/.codex/sessions"; do
+		[ -d "$dir" ] && roots+=("$dir")
+	done
+	[ "${#roots[@]}" -gt 0 ] || return
+	rg -Fl0 -g '*.jsonl' -e "$1/" -e "$1\"" "${roots[@]}" 2>/dev/null \
+		| xargs -0 -r stat -c %Y 2>/dev/null | sort -rn | head -1
+}
+
 prs=$(mktemp) || exit 1
 trap 'rm -f "$prs"' EXIT
-if command -v origin >/dev/null 2>&1 \
-	&& raw=$(origin pr list --author "@me" --state all --limit 1000 \
-		--json number,status,headRef 2>/dev/null); then
-	printf '%s' "$raw" | jq '[.[] | {number, state: .status, head: .headRef}]' > "$prs" 2>/dev/null
-elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
-	--json number,state,headRefName 2>/dev/null); then
-	printf '%s' "$raw" | jq '[.[] | {number, state: (.state | ascii_downcase), head: .headRefName}]' > "$prs" 2>/dev/null
-fi
+list_pull_requests > "$prs"
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcript dirs: ~/.claude/projects/<slug>/*.jsonl and ~/.codex/sessions/.
-# Scanned whole, since chats run in {TASKDIR} or in the worktree itself rather
-# than in the repo's workspace, and Codex has no per-workspace folder.
-transcripts=()
-for d in "$HOME/.claude/projects" "$HOME/.codex/sessions"; do
-	[ -d "$d" ] && transcripts+=("$d")
-done
 now=$(date +%s)
 
 echo "# base: $base"
@@ -90,16 +87,13 @@ git worktree list --porcelain | awk '/^worktree /{print substr($0, 10)}' | while
 	head_ts=$(git -C "$wt" log -1 --format='%ct' HEAD 2>/dev/null || echo 0)
 	age=$([ "$head_ts" -gt 0 ] 2>/dev/null && echo "$(( (now - head_ts) / 86400 ))d" || echo "?")
 
-	# Squash-merged branches are not ancestors of the base, so PR state is the
-	# real signal; merge-base only catches fast-forward/rebase merges.
-	git merge-base --is-ancestor "$head" "$base" 2>/dev/null && merged=YES || merged=no
+	git merge-base --is-ancestor "$head" "$base" 2>/dev/null && ancestor=YES || ancestor=no
 
-	# Distinguish real WIP (tracked edits) from disposable untracked scratch.
 	if ! porcelain=$(git -C "$wt" status --porcelain 2>/dev/null); then dirty=unknown
 	elif [ -z "$porcelain" ]; then dirty=clean
 	elif printf '%s\n' "$porcelain" | grep -v '^??' >/dev/null; then
 		dirty="wip:$(printf '%s\n' "$porcelain" | grep -cv '^??')"
-	else dirty="scratch:$(printf '%s\n' "$porcelain" | grep -c '^??')"; fi
+	else dirty="untracked:$(printf '%s\n' "$porcelain" | grep -c '^??')"; fi
 
 	branch=$(git -C "$wt" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "")
 	if [ -z "$branch" ]; then remote=detached
@@ -113,25 +107,19 @@ git worktree list --porcelain | awk '/^worktree /{print substr($0, 10)}' | while
 		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	# Most recent chat whose transcript operated in this worktree. Match path
-	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
-	last="-"; last_ts=0
-	if [ ${#transcripts[@]} -gt 0 ]; then
-		f=$(rg -Fl0 -g '*.jsonl' -e "${wt}/" -e "${wt}\"" "${transcripts[@]}" 2>/dev/null \
-			| xargs -0 stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
-		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
-			last=$(fmt_day "$last_ts" 2>/dev/null); fi
-	fi
+	last="-"
+	last_ts=$(latest_chat_time "$wt")
+	if [ -n "$last_ts" ]; then last=$(date -d "@$last_ts" '+%Y-%m-%d'); fi
 	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)
 
-	case "$dirty" in unknown) bucket=review ;; wip:*|scratch:*) bucket=hold-wip ;; *)
+	case "$dirty" in unknown) bucket=review ;; wip:*|untracked:*) bucket=hold-wip ;; *)
 		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
 			if [ "$recent" = yes ]; then bucket=verify-recent-chat
-			elif [ "$merged" = YES ]; then bucket=safe
+			elif [ "$ancestor" = YES ]; then bucket=safe
 			else bucket=review; fi ;;
 		esac ;;
 	esac
 
 	printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
-		"$size" "$age" "$merged" "$dirty" "$remote" "$pr" "$last" "$bucket" "$wt"
+		"$size" "$age" "$ancestor" "$dirty" "$remote" "$pr" "$last" "$bucket" "$wt"
 done | sort -t$'\t' -k1,1 -rh

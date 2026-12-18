@@ -12,11 +12,9 @@
   gnused,
   jq,
   nodejs,
-  plannotator,
   python3,
   ripgrep,
   src,
-  tailscale,
 }:
 let
   python = python3.withPackages (ps: [ ps.pyyaml ]);
@@ -34,8 +32,6 @@ let
   gatePath = lib.makeBinPath [
     coreutils
     jq
-    plannotator
-    tailscale
   ];
 in
 runCommand "agent-bin"

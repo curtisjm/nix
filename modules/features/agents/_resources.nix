@@ -23,7 +23,6 @@ let
       shared.bin
     else
       pkgs.callPackage ./_helpers.nix {
-        inherit plannotator;
         src = shared.bin;
       };
   tree = pkgs.linkFarm "agent-resources" (
