@@ -46,6 +46,7 @@
         {
           settings = hm.home.file."${claude.configDir}/settings.json".source;
           command = launcher ++ [ fixture ];
+          service = lib.optionals linux start;
         };
     in
     {

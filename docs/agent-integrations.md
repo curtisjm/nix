@@ -24,7 +24,7 @@ Codex disables apps in its user settings and system requirements. Claude Code di
 
 Each machine runs its own CLIProxyAPI service on `127.0.0.1:8317`. Claude Code reads the local endpoint and key helper from its settings. Other clients keep their own provider settings.
 
-Sign in separately on each machine. The service keeps the local key in `~/.local/state/cliproxyapi/config.yaml` and account state in the adjacent `auth` directory. Restarting the service rewrites the endpoint settings and preserves both the key and the account state. Keep this directory private.
+After the first service start, run `cliproxyapi -config "$HOME/.local/state/cliproxyapi/config.yaml" -claude-login` separately on each machine. Add `-no-browser` for a remote session. The service keeps the local key in `~/.local/state/cliproxyapi/config.yaml` and account state in the adjacent `auth` directory. Restarting the service rewrites the endpoint settings and preserves both the key and the account state. Keep this directory private.
 
 On Linux, check `systemctl --user status cliproxyapi`. On the MacBook, check `launchctl list | grep cliproxyapi` after signing in to macOS. If the helper reports a missing key, check the service before starting a new Claude Code session.
 

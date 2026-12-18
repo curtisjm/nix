@@ -1,10 +1,47 @@
+import http.client
 import json
 from pathlib import Path
 import shlex
+import socket
 from stat import S_IMODE
 import subprocess
 import sys
 import tempfile
+import time
+
+
+def check_service(command, home, helper, key):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    command = [*command[:-2], str(port), command[-1]]
+    env = {"HOME": str(home)}
+    for _ in range(2):
+        with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as process:
+            try:
+                for attempt in range(100):
+                    assert process.poll() is None
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+                    try:
+                        conn.request("GET", "/v1/models")
+                        break
+                    except ConnectionRefusedError:
+                        time.sleep(0.1)
+                else:
+                    raise TimeoutError("CLIProxyAPI did not start")
+                response = conn.getresponse()
+                assert response.status == 401
+                response.read()
+                assert subprocess.check_output(helper, env=env, text=True).strip() == key
+                conn.request("GET", "/v1/models", headers={"Authorization": f"Bearer {key}"})
+                assert conn.getresponse().status == 200
+                conn.close()
+            finally:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
 
 
 def check(case, home):
@@ -30,7 +67,7 @@ def check(case, home):
     key = run(helper)
     assert key and key not in json.dumps(settings)
     data = json.loads(config.read_text())
-    assert data["server"] == {"host": "127.0.0.1", "port": 8317}
+    assert data["server"]["host"] == "127.0.0.1" and data["server"]["port"] == 8317
     assert data["oauth"]["auth-dir"] == str(auth)
     assert data["access"]["api-keys"] == [key]
 
@@ -43,6 +80,8 @@ def check(case, home):
     assert json.loads(config.read_text())["server"]["port"] == 8317
     assert marker.read_text() == "synthetic"
     assert run(helper) == key
+    if case["service"]:
+        check_service(case["service"], home, helper, key)
     config.write_text("{}")
     run(helper, False)
     run(case["command"], False)
