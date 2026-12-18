@@ -40,7 +40,7 @@ You fully settle and get the user's sign-off on the System Design before you ope
 
 <instructions>
 - The launch message names `{TASKDIR}`: `ls -la {TASKDIR}`.
-- Read every relevant file in the task directory **fully** (Read with no limit/offset), excluding research-questions docs. Read `{TASKDIR}/task.md` and on first creation set its `phase: tdd`.
+- Read every relevant file in the task directory **fully** (Read with no limit/offset), excluding research-questions docs. Read `{TASKDIR}/task.md` and if `{TASKDIR}/tdd.md` is absent set its `phase: tdd`.
 - Read the TDD template: `Read({SKILLBASE}/references/tdd_template.md)`.
 - If `{TASKDIR}/tdd.md` already exists, this run revises it. Skip Step 2; if the user gave no feedback, ask:
 
@@ -302,7 +302,7 @@ Then run the gate on the whole document: tell the user the review URL (`~/.local
 <instructions>
 When both phases are approved:
 
-- **Mirror to Linear**: upload `tdd.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. Diagrams stay local in `{TASKDIR}/html/`. Update the project copy of `task.md` after recording decisions.
+- **Mirror to Linear**: upload `tdd.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. Diagrams stay local in `{TASKDIR}/html/`. After recording decisions, update the Linear document titled `task.md` on the same project or create it if missing.
 - **Launch the plan step**. Skip this on revisions unless explicitly requested. On the first pass use `t3_thread_launch` (`runtimeMode: full-access`) with title `Plan: {TASKSLUG}` and message `Run /create-plan for {TASKDIR}`.
 - Read the final answer template and follow it exactly: `Read({SKILLBASE}/references/tdd_final_answer_resolved.md)`.
 </instructions>

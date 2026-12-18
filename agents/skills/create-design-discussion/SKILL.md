@@ -11,7 +11,7 @@ You are now in the Design Discussion phase. Based on the research findings and t
 
 1. **Read the files in the task directory and any mentioned files immediately and FULLY** (the launch message names `{TASKDIR}`):
    - `ls -la {TASKDIR}` to find all related documents in the task directory.
-   - `{TASKDIR}/task.md`; on first creation set its `phase: design-discussion`
+   - `{TASKDIR}/task.md`; if `{TASKDIR}/design-discussion.md` is absent set its `phase: design-discussion`
    - Research documents (e.g. `{TASKDIR}/research.md`)
    - If `{TASKDIR}/design-discussion.md` already exists, this run revises it: read it, then process the user's feedback (this thread and any `## Decisions` added to `task.md` since). Verify corrections against the files they mention rather than accepting them blindly, update the document at its path (current/end state, architecture, patterns; move answered questions to "Resolved Design Questions"; add new questions that emerged), and continue from step 6.
    - **DO NOT read research questions documents** - research questions are inputs to the research phase only.
@@ -96,7 +96,7 @@ You are now in the Design Discussion phase. Based on the research findings and t
 
 8. **Independent review.** Ask the user, in one question, which model should review the design for blockers; list the models available (`orchestrator_capabilities` returns providers and model ids, for example Claude Opus 5.5, Claude Fable 5.1, GPT-6-Sol, GPT-6-Astra). Then `delegate_task` (mode `wait`, `runtimeMode: full-access`, `target` set to the chosen provider and model) with a brief that names `{TASKDIR}/design-discussion.md`, the research document, and the repos, and asks for blockers only: contradictions with the code as it exists, missing pieces that would stop a plan being written, risks the design does not address. Not style, not preferences. Put each blocker to the user with your recommendation; apply the rulings to the document (re-paint, as with annotations) and run the gate (step 6) again if the document changed materially. Record the review in `## Decisions` of task.md in one line (model, blockers found, how resolved).
 
-9. **Mirror to Linear**: upload `design-discussion.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. Update the project copy of `task.md` after recording decisions.
+9. **Mirror to Linear**: upload `design-discussion.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. After recording decisions, update the Linear document titled `task.md` on the same project or create it if missing.
 
 10. **Launch the plan step**. Skip this on revisions unless explicitly requested. On the first pass use `t3_thread_launch` (`runtimeMode: full-access`) with title `Plan: {TASKSLUG}` and message `Run /create-plan for {TASKDIR}`.
 
