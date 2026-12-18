@@ -2,7 +2,7 @@
 let
   keys = {
     thinkpad = null;
-    mbp = null;
+    mbp = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOKZ1VYrqOkty/ZGWIVktPKjajUZcITYmT7qYhLJSq9H";
     office-server = null;
     home-server = null;
   };
