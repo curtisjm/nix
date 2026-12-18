@@ -96,7 +96,7 @@ After plan approval `create-plan` runs `publish` unattended: it creates the issu
 The **orchestrator** is one thread for everything after Publish, implementation and rollout alike. It spawns one `delegate_task` child per plan item, `mode: async`, each working in its own worktree:
 
 - child title `PR 1.2: hub settings UI` (`PROMO 2.1: …` / `TEST 2.2: …` for ops and test items)
-- the orchestrator first runs `git -C ~/dev/valency/{REPOBASENAME} worktree add {TASKDIR}/repos/{REPOBASENAME}-1-2 -b {TASKSLUG}/1-2-hub-settings-ui <base>`, base the fetched remote default branch from `git ls-remote --symref origin HEAD` or the named parent PR branch when stacking (the task project is not the code repo, so `delegate_task`'s `worktree` isolation cannot create it)
+- In `~/dev/valency/{REPOBASENAME}`, resolve `<branch>` from `git ls-remote --symref origin HEAD` or use the named parent PR branch when stacking. Stop if unresolved. Run `git fetch origin refs/heads/<branch>:refs/remotes/origin/<branch>` and only on success run `git worktree add {TASKDIR}/repos/{REPOBASENAME}-1-2 -b {TASKSLUG}/1-2-hub-settings-ui origin/<branch>`. The task project and code repository are separate.
 - the child shares the task checkout and its task names the worktree path, where it runs every repo command
 - the child runs the repo's own setup first. Nothing is copied between worktrees (secrets come from AWS)
 
