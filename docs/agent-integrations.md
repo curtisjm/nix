@@ -55,3 +55,9 @@ Add a directory under `agents/skills` with a matching name in `SKILL.md`. Keep i
 Home Manager installs the resource tree at `~/.local/share/agents`. Claude Code and Grok share the Claude skill directory. Codex and Antigravity use their own discovery paths. Home Manager owns individual entries and leaves unrelated entries alone. Inspect conflicting files before moving them aside.
 
 Changing Git branches leaves active skills unchanged. Activate the new system generation to use the edited skills. Rolling the system back restores the previous collection.
+
+## Change a subagent
+
+Edit the shared prompt under [agents/definitions](../agents/definitions). The directory name identifies the role. Its `default.nix` supplies the description and selects the clients. An empty client attribute set uses that client's defaults. Omit the client to skip it.
+
+Claude Code reads Markdown and Codex reads TOML. The [renderer](../modules/features/agents/definitions.nix) leaves tool permissions and MCP registrations with the parent session. A researcher can use Linear when the parent offers it. The definition grants no access on its own.
