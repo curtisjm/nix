@@ -17,7 +17,6 @@
             ;
           node = self.deploy.nodes.office-server;
           policy = lib.generators.toPretty { } (removeAttrs node [ "profiles" ] // { hostname = "target"; });
-          # Only the builder and its tools are seeded. The client creates each .drv at runtime.
           # Stopping the listener blocks new SSH sessions. The original activation survives to roll back.
           builder = pkgs.writeShellScript "fixture-builder" ''
             set -eu
