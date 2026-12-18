@@ -31,15 +31,7 @@ def main():
     lock = (state / "lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX)
     manifest = json.loads((catalog / "catalog.json").read_text())
-    theme, mode, wallpaper = manifest["default"], "true", None
-    # Read the link text even after rollback has removed its target.
-    if current.is_symlink():
-        target = current.readlink()
-        if target.is_relative_to(catalog):
-            match target.relative_to(catalog).parts:
-                case saved, ("true" | "false") as mode, image:
-                    if saved in choices(catalog):
-                        theme, wallpaper = saved, image
+    theme, mode, wallpaper = restore_selection(manifest)
     if args.command == "select" and args.theme != theme:
         theme, wallpaper = args.theme, None
     if args.command == "toggle":
@@ -58,16 +50,31 @@ def main():
     pending.unlink(missing_ok=True)
     pending.symlink_to(directory / wallpaper)
     pending.replace(current)
+    return reload_apps(manifest, args.command)
+
+
+def restore_selection(manifest):
+    theme, mode, wallpaper = manifest["default"], "true", None
+    if current.is_symlink():
+        target = current.readlink()
+        if target.is_relative_to(catalog):
+            match target.relative_to(catalog).parts:
+                case saved, ("true" | "false") as mode, image:
+                    if saved in choices(catalog):
+                        theme, wallpaper = saved, image
+    return theme, mode, wallpaper
+
+
+def reload_apps(manifest, event):
     failed = False
     for name, hook in manifest["hooks"].items():
-        if args.command != "restore" and args.command not in hook["events"]:
+        if event != "restore" and event not in hook["events"]:
             continue
         try:
-            subprocess.run([hook["command"], str(current), args.command], check=True, timeout=8)
+            subprocess.run([hook["command"], str(current), event], check=True, timeout=8)
         except (OSError, subprocess.SubprocessError) as error:
             print(f"{name}: reload failed ({error}), retry with fleet-theme restore", file=sys.stderr)
             failed = True
-    # A valid selection survives a failed reload, including during activation.
     return 3 if failed else 0
 
 

@@ -23,6 +23,7 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 
 ## Further reading
 
+- [Switch themes and retry failed reloads](docs/themes.md)
 - [Storage layouts and recovery](docs/storage.md)
 - [Navigate and format code in Neovim](docs/neovim.md)
 - [How projects select their toolchains](docs/adr/0003-project-toolchains.md)

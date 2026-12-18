@@ -35,7 +35,7 @@
           failed=0
           for server in "''${1%/*}"/editors/*; do
             [ -L "$server" ] || continue
-            if [ ! -S "$server" ]; then
+            if [ ! -S "$server" ] || ! kill -0 "''${server##*/}" 2>/dev/null; then
               ${pkgs.coreutils}/bin/rm -f "$server"
               continue
             fi

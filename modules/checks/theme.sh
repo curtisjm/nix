@@ -50,6 +50,10 @@ install_catalog "$rollback"
 status tokyo-night-moon false orbit
 test ! -e "$current/fleet.json"
 editor tokyonight-moon "222436 c8d3f5 2a4556 91bbff c53b53"
+test "$(nvim --headless --server "$sock" --remote-expr 'luaeval("require(\"tokyonight.colors\").setup({style=\"moon\"}).bg_float")')" = "#112233"
+ln -s "$sock" "$XDG_STATE_HOME/fleet/editors/99999999"
+fleet-theme restore
+test ! -L "$XDG_STATE_HOME/fleet/editors/99999999"
 nvim --headless --server "$sock" --remote-send '<Cmd>qa!<CR>'
 wait "$pid"
 trap - EXIT

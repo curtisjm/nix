@@ -13,8 +13,8 @@
       rollback = import ../features/theme/_lib/catalog.nix {
         inherit pkgs;
         inherit (cfg) default;
-        # A local palette edit must override the plugin default on reload.
         themes.tokyo-night-moon = pkgs.lib.recursiveUpdate cfg.themes.tokyo-night-moon {
+          editor.palette.bg_dark = "#112233";
           editor.palette.blue = "#91bbff";
         };
         apps = {
