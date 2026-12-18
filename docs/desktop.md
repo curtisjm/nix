@@ -40,4 +40,4 @@ Each monitor has ten numbered workspaces. Super+1 through Super+0 select a works
 
 Press Print to annotate a region or Shift+Print to capture the screen. Noctalia saves screenshots in `~/Pictures/Screenshots` and copies them to the clipboard. Super+Print copies a color and Super+Ctrl+Print copies recognized text.
 
-Super+Ctrl+C opens the capture menu. Press Alt+Print, choose the audio source and select whether to include a webcam overlay. The overlay uses `/dev/video0`. Press Alt+Print again to stop. Recordings go to `~/Videos/Recordings`. If recording fails, check `journalctl --user -u desktop-recording.service`.
+Super+Ctrl+C opens the capture menu. Press Alt+Print, choose the audio source and select whether to include a webcam overlay. The overlay uses `/dev/video0`. Choose the screen or window in the sharing dialog. Closing that dialog cancels the recording. Press Alt+Print again to stop. Recordings go to `~/Videos/Recordings`. If recording fails, check `journalctl --user -u desktop-recording.service`.
