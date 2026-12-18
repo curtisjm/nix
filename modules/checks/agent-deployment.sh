@@ -62,6 +62,15 @@ test ! -e "$tree/WORKFLOW.md"
 check_generation first "$first"
 
 "$resources/bin/check-skill" "$resources"/skills/*
+for guide in WORKFLOW.md worker.md models.md; do
+    test -s "$resources/$guide"
+done
+grep -Fq '~/.local/share/agents/models.md' "$resources/WORKFLOW.md"
+for role in codebase-locator codebase-analyzer codebase-pattern-finder web-search-researcher comment-sicko; do
+    prompt="definitions/$role/prompt.md"
+    test -s "$resources/$prompt"
+    grep -Fq "~/.local/share/agents/$prompt" "$resources/models.md" "$resources/skills/no-comments/SKILL.md"
+done
 mkdir -p sample/skills/example
 cat >sample/skills/example/SKILL.md <<'SKILL'
 ---

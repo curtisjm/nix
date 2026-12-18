@@ -4,6 +4,10 @@
 
 The [skill selections](../modules/features/agents/skills.nix) use [Matt Pocock's collection](https://github.com/mattpocock/skills/tree/5beb35b040e3de97e54fa9e386d7e42d15c295c2) directly. At import, the complete directories for codebase-design, domain-modeling, grilling and writing-for-agents matched the original collection byte for byte. Review changes to these directories when updating the `matt-skills` input.
 
+## Workflow guides
+
+The [workflow guide](https://github.com/curtisjm/skills/blob/2a84999f702bf9ee85f59146610b1da456fbb3d4/WORKFLOW.md), model table and worker instructions travel with the installed skills. The relay reads role assignments from the table. The how, no-comments, arena, eval, interrogate and swarm skills use the same installed tree. The examples use placeholder project names and issue identifiers.
+
 ## Subagent prompts
 
 The locator, analyzer, pattern finder and web researcher adapt the [original agent definitions](https://github.com/curtisjm/skills/tree/2a84999f702bf9ee85f59146610b1da456fbb3d4/agents) from [HumanLayer](https://github.com/humanlayer/skills/tree/653b6411c1f70c275a18e37673b042ff99f67ceb/plugins/rpi/agents). The shorter prompts describe the evidence each role should return and allow relevant sources available to the parent.
