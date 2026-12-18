@@ -35,7 +35,7 @@ You run the PRD as a guided conversation. You settle the **foundation** - the pr
 
 <instructions>
 - The launch message names `{TASKDIR}`: `ls -la {TASKDIR}`.
-- Read every relevant file in the task directory **fully** (Read with no limit/offset), excluding research-questions docs. Read `{TASKDIR}/task.md` and set its `phase: prd`.
+- Read every relevant file in the task directory **fully** (Read with no limit/offset), excluding research-questions docs. Read `{TASKDIR}/task.md` and set its `phase: prd` only if `{TASKDIR}/prd.md` is absent.
 - Read the PRD template: `Read({SKILLBASE}/references/prd_template.md)`.
 - If `{TASKDIR}/prd.md` already exists, this run revises it. Skip Step 2 and 3; if the user gave no feedback, ask:
 
@@ -183,7 +183,7 @@ Then run the gate: tell the user the review URL (`~/.local/share/agents/bin/gate
 When the solution is approved:
 
 - **Mirror to Linear**: upload `prd.md` as a document on the project named by `linear_project` in `task.md`, titled with its file name; update the document if one with that title exists, otherwise create it. Keep its URL for the final answer. If you changed `research.md` or `task.md`, update or create each document on that same project under its file name. Mockups stay local in `{TASKDIR}/html/`.
-- **Launch the TDD step**: `t3_thread_launch` (`runtimeMode: full-access`) with title `TDD: {TASKSLUG}` and message `Run /create-tdd for {TASKDIR}`.
+- **Launch the TDD step.** Skip this step on revisions unless the user explicitly requests a new handoff. For an initial handoff use `t3_thread_launch` (`runtimeMode: full-access`) with title `TDD: {TASKSLUG}` and message `Run /create-tdd for {TASKDIR}`.
 - **Remove the prototype**: unless the user wants to keep it, verify that the approved PRD links resolve outside the prototype worktree. Remove only the disposable worktree and branch created for this task. Preserve them if evidence is missing or the worktree contains unrelated changes.
 - Read the final answer template and follow it exactly: `Read({SKILLBASE}/references/prd_final_answer_resolved.md)`.
 </instructions>
