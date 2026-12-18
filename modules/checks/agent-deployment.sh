@@ -50,16 +50,42 @@ check_generation() {
     done
 }
 
+check_instructions() {
+    local shared=$1 path
+    shift
+    for path in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .grok/AGENTS.md; do
+        if (( $# )); then
+            printf '%s\n\n%s\n' "$shared" "$1" | cmp - "$HOME/$path"
+            shift
+        else
+            printf '%s\n' "$shared" | cmp - "$HOME/$path"
+        fi
+    done
+    test ! -e "$HOME/.gemini/AGENTS.md"
+    test ! -e "$HOME/.gemini/config/AGENTS.md"
+    test ! -e "$HOME/.gemini/config/GEMINI.md"
+    grok inspect --json | jq -e --arg path "$HOME/.grok/AGENTS.md" '
+        [.projectInstructions[] | select(.scope == "global" and (.disabled | not)) | .path] == [$path]
+    '
+}
+
 "$first/install" "$first" ""
 check_generation first "$first"
+check_instructions 'Use gate.'
 grep -Fx 'Use gate.' "$tree/instructions/shared.md"
 grep -Fx 'Find a template.' "$tree/definitions/locator/prompt.md"
 grep -Fx 'Run the personal skill.' "$tree/WORKFLOW.md"
 "$second/install" "$second" "$first"
 check_generation second "$second"
 test ! -e "$tree/WORKFLOW.md"
-"$first/install" "$first" "$second"
+check_instructions fixture-shared-v2
+"$claudeOnly/install" "$claudeOnly" "$second"
+check_instructions fixture-shared-v2 fixture-claude-v1
+"$allClients/install" "$allClients" "$claudeOnly"
+check_instructions fixture-shared-v2 fixture-claude-v2 fixture-codex-v2 fixture-antigravity-v2 fixture-grok-v2
+"$first/install" "$first" "$allClients"
 check_generation first "$first"
+check_instructions 'Use gate.'
 
 "$resources/bin/check-skill" "$resources"/skills/*
 for guide in WORKFLOW.md worker.md models.md; do
