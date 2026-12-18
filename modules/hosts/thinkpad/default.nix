@@ -20,6 +20,8 @@ in
     ];
     networking.hostName = "thinkpad";
     imports = [
+      inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-13th-gen
+      nixos.laptop-power
       nixos.root-rotation
       inputs.disko.nixosModules.disko
       ./_hardware/configuration.nix
