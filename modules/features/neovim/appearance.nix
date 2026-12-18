@@ -30,7 +30,9 @@
     { pkgs, ... }:
     {
       fleet.theme.apps.neovim = {
-        render = theme: { "neovim.json" = builtins.toJSON theme.editor; };
+        render = theme: {
+          "neovim.json" = builtins.toJSON (theme.editor // { inherit (theme.roles) ansi; });
+        };
         reload = ''
           failed=0
           for server in "''${1%/*}"/editors/*; do

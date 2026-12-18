@@ -3,6 +3,7 @@ let
   p = builtins.mapAttrs (_: builtins.head) palette;
 in
 {
+  inherit palette;
   editor = {
     colorscheme = "everforest";
     background = "medium";

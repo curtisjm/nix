@@ -17,7 +17,7 @@ published_colors() {
   jq -e ".name==\"Fleet\" and .canvas==\"#$1\" and .accent==\"#$2\"" "$published"
 }
 install_catalog "$catalog"
-test "$(fleet-theme list)" = $'everforest\ntokyo-night-moon'
+test "$(fleet-theme list | wc -l)" -eq 10
 status tokyo-night-moon true orbit
 published_colors 222436 82aaff
 sock=$XDG_RUNTIME_DIR/editor
@@ -26,16 +26,44 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..200}; do test -e ready && break; sleep .05; done
 test -e ready
+probe="json_encode([g:colors_name, &modified, getline(1), \
+  map(['Normal','DiffAdd','Function','DiagnosticError'], {_,g -> nvim_get_hl(0, {'name':g,'link':v:false})}), \
+  map(range(16), {_,i -> get(g:, 'terminal_color_' . i, '')})])"
 editor() {
-  actual=$(nvim --headless --server "$sock" --remote-expr \
-    "json_encode([g:colors_name, &modified, getline(1), map(['Normal','DiffAdd','Function','DiagnosticError'], {_,g -> nvim_get_hl(0, {'name':g,'link':v:false})})])")
+  local actual colors
+  actual=$(nvim --headless --server "$sock" --remote-expr "$probe")
   echo "$actual" | jq -e ".[0:3]==[\"$1\",1,\"unsaved\"]"
-  colors=$(echo "$actual" | jq -r '.[3] | .[0].bg,.[0].fg,.[1].bg,.[2].fg,.[3].fg' | xargs printf '%06x ')
+  echo "$actual" | jq -e --slurpfile config "$current/neovim.json" '.[4] == $config[0].ansi'
+  # Nord draws the added line with reverse video.
+  colors=$(echo "$actual" | jq -r '.[3] | .[0].bg, .[0].fg,
+    (.[1] | if .reverse then .fg else .bg end), .[2].fg, .[3].fg' | xargs printf '%06x ')
   echo "$1 Normal bg/fg, DiffAdd, Function, DiagnosticError: $colors"
   test "$colors" = "$2 "
+  if [ "$1" = gruvbox ]; then
+    echo "$actual" | jq -e '.[4] | [.[0], .[15], .[12], .[13]] == ["#242424", "#dfdccf", "#7daea3", "#e089a1"]'
+  fi
+  rm -f startup.json
+  nvim --headless -i NONE -c "call writefile([$probe], 'startup.json')" -c 'qa!'
+  echo "$actual" | jq -e --slurpfile startup startup.json '.[0] == $startup[0][0] and .[3:] == $startup[0][3:]'
 }
 editor tokyonight-moon "222436 c8d3f5 2a4556 82aaff c53b53"
 fleet-theme toggle
+while read -r id scheme colors; do
+  fleet-theme select "$id"
+  status "$id" false orbit
+  editor "$scheme" "$colors"
+  fleet-theme cycle
+  status "$id" false tide
+done <<'THEMES'
+ayu-dark ayu 0b0e14 bfbdb6 1d2214 ffb454 d95757
+catppuccin-mocha catppuccin-mocha 1e1e2e cdd6f4 364143 89b4fa f38ba8
+flexoki-dark flexoki 100f0f cecdc3 879a39 da702c d14d41
+gruvbox-dark gruvbox 242424 dfdccf 62693e b8bb26 fb4934
+kanagawa-wave kanagawa 1f1f28 dcd7ba 2b3328 7e9cd8 e82424
+nord nord 2e3440 d8dee9 a3be8c 88c0d0 bf616a
+one-dark onedark 282c34 abb2bf 31392b 61afef e86671
+rose-pine-main rose-pine 191724 e0def4 333c48 ebbcba eb6f92
+THEMES
 fleet-theme select everforest
 status everforest false orbit
 published_colors 2d353b a7c080
