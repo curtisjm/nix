@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+import os
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+
+def header(skill, name):
+    lines = skill.read_text().splitlines()
+    if not lines or lines[0] != "---":
+        yield "missing frontmatter"
+        return
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        yield "missing frontmatter closing delimiter"
+        return
+    data = yaml.safe_load("\n".join(lines[1:end]))
+    if not isinstance(data, dict):
+        yield "invalid frontmatter"
+        return
+    if data.get("name") != name:
+        yield f'frontmatter name "{data.get("name")}" does not match directory "{name}"'
+    desc = data.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        yield "frontmatter description is empty"
+
+
+def references(md, directory):
+    root = directory.parent.parent
+    fenced = False
+    for line in md.read_text().splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        for name in re.findall(r"the `([^`]+)` skill", line) + re.findall(
+            r"~/\.local/share/agents/skills/([^/` )]+)/SKILL\.md", line
+        ):
+            if not re.search(r"[<{]", name) and not (root / "skills" / name).is_dir():
+                yield f'references missing skill "{name}"'
+        line = re.sub(r"``[^`]+``", "", line)
+        for token in re.findall(r"`([^`]+)`", line):
+            if re.search(r"[\s{}<>*$:#()]|^[/~]", token):
+                continue
+            if "/" in token and "." in Path(token).name:
+                if not any((base / token).exists() for base in (md.parent, directory, root)):
+                    yield f'missing path "{token}"'
+        line = re.sub(r"`[^`]*`", "", line)
+        for dest in re.findall(r"\]\(([^)]*)\)", line):
+            dest = re.sub(r"""\s+(?:"[^"]*"|'[^']*')$""", "", dest.strip())
+            token = dest.split("#", 1)[0]
+            if ":" in token or token.startswith(("{", "<", "/", "~")):
+                continue
+            if ("/" in token or "." in token) and not (md.parent / token).exists():
+                yield f'broken link "{token}"'
+
+
+def report(path, issues):
+    try:
+        messages = sorted(set(issues))
+    except (OSError, UnicodeError) as error:
+        messages = [str(error)]
+    except yaml.YAMLError:
+        messages = ["invalid YAML frontmatter"]
+    for message in messages:
+        print(f"{path}: {message}")
+    return bool(messages)
+
+
+if len(sys.argv) < 2:
+    sys.exit("usage: check-skill skills/<name> ...")
+
+failed = False
+for directory in map(Path, sys.argv[1:]):
+    skill = directory / "SKILL.md"
+    failed |= report(skill, header(skill, directory.name))
+    errors = []
+    for parent, dirs, files in os.walk(directory, onerror=errors.append):
+        dirs.sort()
+        for name in sorted(files):
+            if name.endswith(".md"):
+                md = Path(parent) / name
+                failed |= report(md, references(md, directory))
+    for error in errors:
+        print(f"{directory}: {error}")
+        failed = True
+sys.exit(int(failed))

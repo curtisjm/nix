@@ -1,0 +1,129 @@
+{
+  inputs,
+  lib,
+  self,
+  ...
+}:
+{
+  perSystem =
+    { pkgs, ... }:
+    let
+      host =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          self.darwinConfigurations.mbp
+        else
+          self.nixosConfigurations.office-server;
+      fixtures = ./_agent-fixtures;
+      vendor = {
+        root = fixtures + "/vendor";
+        names = [ "selected" ];
+      };
+      personal = fixtures + "/first/skills";
+      discover =
+        upstreams:
+        import ../features/agents/_skills.nix {
+          inherit lib personal upstreams;
+        };
+      rejected = upstreams: !(builtins.tryEval (builtins.attrNames (discover upstreams))).success;
+
+      generation =
+        root: upstreams:
+        let
+          home = inputs.home-manager.lib.homeManagerConfiguration {
+            inherit pkgs;
+            modules = [
+              (import ../features/agents/_resources.nix { inherit root upstreams; })
+              {
+                home = {
+                  username = "fixture";
+                  homeDirectory = "/home/fixture";
+                  stateVersion = "26.11";
+                };
+                programs.codex = {
+                  enable = true;
+                  package = null;
+                };
+              }
+            ];
+          };
+          inherit (home) config;
+        in
+        pkgs.linkFarm "agent-generation" {
+          inherit (config) home-files;
+          home-path = config.home.path;
+          install = pkgs.writeShellScript "install-fixture" ''
+            set -e
+            ${config.lib.bash.initHomeManagerLib}
+            newGenPath=$1
+            oldGenPath=$2
+            ${config.home.activation.checkLinkTargets.data}
+            ${config.home.activation.linkGeneration.data}
+          '';
+        };
+    in
+    {
+      checks.agent-deployment =
+        assert builtins.attrNames (discover { }) == [ "personal" ];
+        assert
+          builtins.attrNames (discover {
+            inherit vendor;
+          }) == [
+            "personal"
+            "selected"
+          ];
+        assert
+          (discover { inherit vendor; }).selected == builtins.path {
+            path = vendor.root + "/selected";
+            name = "selected";
+          };
+        assert rejected {
+          missing = vendor // {
+            names = [ "absent" ];
+          };
+        };
+        assert rejected {
+          incomplete = {
+            root = fixtures + "/first";
+            names = [ "bin" ];
+          };
+        };
+        assert rejected {
+          collision = {
+            root = personal;
+            names = [ "personal" ];
+          };
+        };
+        assert rejected {
+          inherit vendor;
+          other = vendor;
+        };
+        assert rejected {
+          repeated = vendor // {
+            names = [
+              "selected"
+              "selected"
+            ];
+          };
+        };
+        assert rejected {
+          traversal = vendor // {
+            names = [ "../first/skills/personal" ];
+          };
+        };
+        pkgs.runCommand "agent-deployment"
+          {
+            nativeBuildInputs = [
+              pkgs.gettext
+              pkgs.diffutils
+              pkgs.findutils
+            ];
+            resources = host.config.home-manager.users.curtis.home.file.".local/share/agents".source;
+            first = generation (fixtures + "/first") { inherit vendor; };
+            second = generation (fixtures + "/second") { };
+          }
+          ''
+            bash ${./agent-deployment.sh}
+            touch "$out"
+          '';
+    };
+}
