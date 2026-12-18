@@ -3,6 +3,7 @@
 
 import argparse
 import ipaddress
+import json
 import os
 import re
 import runpy
@@ -67,7 +68,6 @@ def connection(args, directory):
 
 
 def enrollment(revision, host, recipient, directory):
-    # Reuse the repository scanner's complete access matrix and hybrid checks.
     scan = runpy.run_path("scripts/scan-credentials.py")
     files = {}
     records = output("git", "ls-tree", "-rz", revision, "--", ".sops.yaml", "secrets")
@@ -113,13 +113,21 @@ def run(args, directory):
         f"{config}.disko.devices.disk.{host}.device",
     )
     require(disk == args.disk, "Console disk does not match committed inventory")
-    if stage in ("verify", "install"):
+    if stage in ("verify", "install", "resume"):
         require(args.ssh and args.age, "Supply --ssh and --age from the console")
     ssh = connection(args, directory)
     script = Path("scripts/provision-target.sh").read_text()
 
     def target(action, data=None):
         command = ["bash", "-c", script, "provision", action, host, disk, "/mnt"]
+        if ssh and action != "kexec":
+            lock = json.loads(Path("flake.lock").read_text())["nodes"]
+            rev = lock[lock["root"]["inputs"]["nixpkgs"]]["locked"]["rev"]
+            pin = f"github:NixOS/nixpkgs/{rev}"
+            command = [
+                "nix", "--extra-experimental-features", "nix-command flakes",
+                "shell", f"{pin}#age", f"{pin}#sops", "-c", *command,
+            ]
         return output(*(ssh + [shlex.join(command)] if ssh else command), data=data)
 
     def confirm():

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Runs as root on the installer. The only stdout from keys/check is public.
 set -euo pipefail
 umask 077
 action=$1 host=$2 disk=$3 root=$4
@@ -34,8 +33,6 @@ if [[ $action == format || $action == resume ]]; then
     exit 0
 fi
 
-# Reject an incidental directory on the live system, foreign disks, and
-# another Btrfs subvolume on the same device.
 check_mount() {
     local path=$1 type=$2 expected=$3 fsroot=$4 source parents
     [[ $(realpath -e "$path") == "$path" ]] || fail "Unexpected path: $path"
@@ -65,8 +62,8 @@ for key in "$ssh" "$age"; do
     [[ $(realpath -m "$key") == "$key" && ! -L $key ]] || fail "Unexpected key path"
     if [[ $action == keys && ! -e $key ]]; then
         dir=$(dirname "$key")
+        (umask 022; mkdir -p "$(dirname "$dir")")
         mkdir -p "$dir"
-        # Link a complete private file without replacing a concurrent writer.
         tmp=$(mktemp -d "$dir/.enroll.XXXXXXXX")
         trap 'rm -rf "$tmp"' EXIT
         if [[ $key == "$ssh" ]]; then
@@ -92,16 +89,15 @@ case "$action" in
         echo "$recipient"
         ;;
     password|decrypt)
-        # No fallback to the installer's identities, no plaintext on stdout.
-        decrypt() {
+        decrypt_with_target_identity() {
             env -i PATH="$PATH" HOME=/var/empty SOPS_AGE_KEY_FILE="$age" \
                 sops decrypt --input-type yaml --output-type json "$@" 2>/dev/null
         }
         if [[ $action == password ]]; then
-            hash=$(decrypt --extract '["curtis-password-hash"]') || fail "Password decryption failed"
+            hash=$(decrypt_with_target_identity --extract '["curtis-password-hash"]') || fail "Password decryption failed"
             [[ $hash =~ ^\$(y|6|2[aby])\$.+\$.+ ]] || fail "Expected a password hash"
         else
-            decrypt >/dev/null || fail "Decryption failed"
+            decrypt_with_target_identity >/dev/null || fail "Decryption failed"
         fi
         ;;
     *) fail "Unknown installer action" ;;

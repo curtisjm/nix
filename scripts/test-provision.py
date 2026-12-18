@@ -1,5 +1,3 @@
-"""Run both entry points without any network, disk or installation tools in PATH."""
-
 import json
 import os
 import re
@@ -82,6 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "tr",
     ]:
         (bin_dir / name).symlink_to(shutil.which(name))
+    shutil.copy(source / "flake.lock", "flake.lock")
     Path("scripts").mkdir()
     for name in ("scan-credentials.py", "provision.py", "provision-target.sh"):
         shutil.copy(source / "scripts" / name, Path("scripts") / name)
@@ -105,6 +104,11 @@ esac
     stub(
         "nix",
         r"""
+if [[ $1 == --extra-experimental-features ]]; then
+    [[ $3 == shell && $4 == github:NixOS/nixpkgs/*#age && $5 == *#sops && $6 == -c ]]
+    shift 6
+    exec "$@"
+fi
 [[ $* == *"?rev=$REV#"* ]]
 case "$1" in
     eval)
@@ -136,7 +140,6 @@ echo ssh >>events
 exec "$REAL_BASH" -c "${!#}"
 """,
     )
-    # Redirect both local and remote target commands into this fixture.
     stub(
         "bash",
         r"""
@@ -196,6 +199,9 @@ else echo "ext4 /"; fi
     ssh = tool("ssh-keygen", "-lf", ssh_key).decode().split()[1]
     age = tool("age-keygen", "-y", age_key).decode().strip()
     assert f"{ssh}\n{age}\n" in out and age.startswith("age1pq1")
+    for parent in ("etc", "var", "var/lib"):
+        assert (Path("mnt/persist") / parent).stat().st_mode & 0o777 == 0o755
+    assert not provision("resume", reject=True)[1]
     console = ["--ssh", ssh, "--age", age]
     original = ssh_key.read_bytes(), age_key.read_bytes()
     assert out.endswith(provision("keys")[0])
@@ -259,10 +265,13 @@ else echo "ext4 /"; fi
     work = Path("secrets/work.yaml")
     encrypt(work, "work", keys["recovery"])
     provision("install", *console, reject=True)
-    # Correct labels cannot rescue an age stanza wrapped to another key.
-    encrypt(work, "work", keys["mbp"], keys["thinkpad"], keys["home-server"], keys["recovery"])
-    work.write_text(work.read_text().replace(keys["home-server"], age))
-    provision("install", *console, reject=True)
+
+    def reject_relabeled_recipient():
+        encrypt(work, "work", keys["mbp"], keys["thinkpad"], keys["home-server"], keys["recovery"])
+        work.write_text(work.read_text().replace(keys["home-server"], age))
+        provision("install", *console, reject=True)
+
+    reject_relabeled_recipient()
     encrypt(work, "work")
     provision("install", *console, ENABLED="false", reject=True)
     provision("install", *console, DIRTY="M file", reject=True)
