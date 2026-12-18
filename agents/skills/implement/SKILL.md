@@ -21,7 +21,7 @@ The orchestrator keeps the decision trail at `{TASKDIR}/decisions.tsv` per the `
 
 For every item of the phase, together, with no concurrency cap:
 
-1. **Base branch.** `origin/main`, or the parent PR's branch when `## Phase transitions` stacks this item on it. `git -C ~/dev/valency/{REPOBASENAME} fetch origin` first.
+1. **Base branch.** Use the remote default branch resolved by `git -C ~/dev/valency/{REPOBASENAME} ls-remote --symref origin HEAD` (stop if unresolved), or the parent PR's branch when `## Phase transitions` stacks this item on it. `git -C ~/dev/valency/{REPOBASENAME} fetch origin` first.
 2. **Worktree** (items with a repo): `git -C ~/dev/valency/{REPOBASENAME} worktree add {TASKDIR}/repos/{REPOBASENAME}-X-Y -b {TASKSLUG}/{id} <base>`. The task project is not the code repo, so `delegate_task`'s `worktree` isolation cannot create this; the child runs in the shared task checkout and works in this path.
 3. **Spawn** one `delegate_task` child, `mode: async`, default isolation:
    - title `PR X.Y: [title]` for `pr`, `PROMO X.Y: [title]` for `ops`, `TEST X.Y: [title]` for `test`
