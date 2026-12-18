@@ -23,6 +23,7 @@ in
       inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-13th-gen
       nixos.laptop-power
       nixos.root-rotation
+      nixos.secure-boot
       inputs.disko.nixosModules.disko
       ./_hardware/configuration.nix
       ./_hardware/disko.nix

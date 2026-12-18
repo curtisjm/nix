@@ -24,3 +24,9 @@ Ruff needs a `[format]` section in its own file or `[tool.ruff.format]` in `pypr
 ## Copy text from a server
 
 Select text and press Space y. Over SSH, Neovim sends the selection to the local terminal using OSC 52. The terminal must allow clipboard writes. Use the terminal's paste shortcut to send local text back to the server.
+
+## Change the colorscheme
+
+Run `fleet-theme list` to see the catalog and `fleet-theme select gruvbox-dark` to switch open editors. The next editor starts with the same choice. Edit the family's `palette.nix` to change its colors.
+
+Neovim uses each native variant for syntax, diagnostics and diffs. Ayu Dark, Flexoki Dark and Nord lack a full palette override. They use local foreground and background colors for Normal and keep the plugin's other highlights. All variants use the catalog's 16 terminal colors.

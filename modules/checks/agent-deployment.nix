@@ -6,7 +6,7 @@
 }:
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, system, ... }:
     let
       host =
         if pkgs.stdenv.hostPlatform.isDarwin then
@@ -31,11 +31,12 @@
       rejected = upstreams: !(builtins.tryEval (builtins.attrNames (discover upstreams))).success;
 
       generation =
-        root: upstreams:
+        root: upstreams: instructions:
         let
           home = inputs.home-manager.lib.homeManagerConfiguration {
             inherit pkgs;
             modules = [
+              (import ../features/agents/_instructions.nix instructions)
               (import ../features/agents/_resources.nix { inherit root upstreams; })
               {
                 home = {
@@ -43,10 +44,10 @@
                   homeDirectory = "/home/fixture";
                   stateVersion = "26.11";
                 };
-                programs.codex = {
+                programs = lib.genAttrs [ "claude-code" "codex" "antigravity-cli" ] (_: {
                   enable = true;
                   package = null;
-                };
+                });
               }
             ];
           };
@@ -120,6 +121,8 @@
               pkgs.gettext
               pkgs.diffutils
               pkgs.findutils
+              pkgs.jq
+              inputs.llm-agents.packages.${system}.grok
             ];
             definitions = pkgs.writeText "definitions.json" (
               builtins.toJSON (import ../features/agents/_definitions.nix lib)
@@ -131,8 +134,10 @@
               }) rendered
             );
             resources = files.".local/share/agents".source;
-            first = generation (fixtures + "/first") { inherit vendor; };
-            second = generation (fixtures + "/second") { };
+            first = generation (fixtures + "/first") { inherit vendor; } (fixtures + "/first/instructions");
+            second = generation (fixtures + "/second") { } (fixtures + "/second/instructions");
+            claudeOnly = generation (fixtures + "/second") { } (fixtures + "/claude-only");
+            allClients = generation (fixtures + "/second") { } (fixtures + "/all-clients");
           }
           ''
             ${lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))} ${./agent-definitions.py}
