@@ -46,7 +46,7 @@ in
         assert persisted "fprintd" "/var/lib/fprint";
         assert persisted "libvirtd-config" "/var/lib/libvirt";
         assert persisted "libvirtd" "/var/lib/libvirt";
-        assert lib.hasInfix "pam_fprintd.so" cfg.security.pam.services.login.text;
+        assert !lib.hasInfix "pam_fprintd.so" cfg.security.pam.services.login.text;
         assert lib.hasInfix "pam_unix.so" cfg.security.pam.services.login.text;
         assert !lib.hasInfix "pam_fprintd.so" cfg.security.pam.services.sudo.text;
         assert builtins.elem "libvirtd" cfg.users.users.curtis.extraGroups;
