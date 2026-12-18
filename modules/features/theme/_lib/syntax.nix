@@ -1,4 +1,3 @@
-# bat and Codex both load TextMate themes with syntect.
 lib:
 { roles, ... }:
 let
@@ -14,7 +13,6 @@ let
   green = builtins.elemAt roles.ansi 2;
   yellow = builtins.elemAt roles.ansi 3;
 
-  # Tint diff backgrounds with 15% of the status color so syntax remains legible.
   tint =
     color:
     "#"

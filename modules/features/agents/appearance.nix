@@ -21,8 +21,7 @@
           "${config.programs.claude-code.configDir}/themes/fleet.json".source = link "claude.json";
         };
 
-        # Keep both upstream launchers and their argv[0] semantics. Explicit
-        # theme overrides win, including those forwarded through SSH.
+        # Keep both upstream launchers and their argv[0] semantics.
         packages = [
           (pkgs.symlinkJoin {
             name = "fleet-grok";
