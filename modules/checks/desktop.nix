@@ -34,6 +34,7 @@ in
               shell.package
               cfg.programs.hyprland.package
               pkgs.python3
+              pkgs.lua5_4
             ];
             XKB_CONFIG_ROOT = "${pkgs.xkeyboard-config}/share/X11/xkb";
             configFiles = pkgs.linkFarm "desktop-config" (
@@ -49,7 +50,8 @@ in
             account = home.home.homeDirectory;
           }
           ''
-            bash ${./desktop.sh}
+            source ${./desktop.sh}
+            lua ${./desktop.lua} "$XDG_CONFIG_HOME"/hypr/bindings/*.lua
             touch "$out"
           '';
     };
