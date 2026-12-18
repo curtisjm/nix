@@ -13,6 +13,10 @@
       rollback = import ../features/theme/_lib/catalog.nix {
         inherit pkgs;
         inherit (cfg) default;
+        themes.one-dark = pkgs.lib.recursiveUpdate cfg.themes.one-dark { editor.palette.fg = "#aaffcc"; };
+        themes.rose-pine-main = pkgs.lib.recursiveUpdate cfg.themes.rose-pine-main {
+          editor.palette.text = "#aaffcc";
+        };
         themes.tokyo-night-moon = pkgs.lib.recursiveUpdate cfg.themes.tokyo-night-moon {
           editor.palette = {
             bg_visual = "#334455";

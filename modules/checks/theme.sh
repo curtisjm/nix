@@ -64,6 +64,11 @@ nord nord 2e3440 d8dee9 a3be8c 88c0d0 bf616a
 one-dark onedark 282c34 abb2bf 31392b 61afef e86671
 rose-pine-main rose-pine 191724 e0def4 333c48 ebbcba eb6f92
 THEMES
+install_catalog "$rollback"
+editor rose-pine "191724 aaffcc 333c48 ebbcba eb6f92"
+fleet-theme select one-dark
+editor onedark "282c34 aaffcc 31392b 61afef e86671"
+install_catalog "$catalog"
 fleet-theme select everforest
 status everforest false orbit
 published_colors 2d353b a7c080
