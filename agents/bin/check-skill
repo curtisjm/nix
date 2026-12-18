@@ -1,83 +1,86 @@
-#!/bin/sh
-set -eu
-[ $# -gt 0 ] || { echo "usage: check-skill skills/<name> ..." >&2; exit 2; }
-tab=$(printf '\t')
+#!/usr/bin/env python3
+import re
+import sys
+from pathlib import Path
 
-refs() {
-  awk '
-    /^[ \t]*(```|~~~)/ { fence = !fence; next }
-    fence { next }
-    {
-      line = $0
-      s = line
-      while (match(s, /the `[^`]+` skill/)) {
-        t = substr(s, RSTART + 5, RLENGTH - 12); print "skill\t" t
-        s = substr(s, RSTART + RLENGTH)
-      }
-      s = line
-      while (match(s, /~\/\.local\/share\/agents\/skills\/[^\/` )]+\/SKILL\.md/)) {
-        split(substr(s, RSTART, RLENGTH), parts, "/"); print "skill\t" parts[6]
-        s = substr(s, RSTART + RLENGTH)
-      }
-      gsub(/``[^`]+``/, "", line)
-      s = line
-      while (match(s, /`[^`]+`/)) {
-        print "code\t" substr(s, RSTART + 1, RLENGTH - 2)
-        s = substr(s, RSTART + RLENGTH)
-      }
-      gsub(/`[^`]*`/, "", line)
-      while (match(line, /\]\([^)]*\)/)) {
-        print "link\t" substr(line, RSTART + 2, RLENGTH - 3)
-        line = substr(line, RSTART + RLENGTH)
-      }
-    }' "$1" | sort -u
-}
+import yaml
 
-check() {
-  for dir in "$@"; do
-    dir=${dir%/}
-    name=$(basename "$dir")
-    root=$(cd "$dir/../.." && pwd)
-    skill="$dir/SKILL.md"
-    if [ ! -f "$skill" ]; then
-      echo "$dir: missing SKILL.md"
-      continue
-    fi
 
-    front=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
-    fname=$(printf '%s\n' "$front" | sed -n 's/^name:[ \t]*//p' | sed 's/^["'\'']//; s/["'\'']$//')
-    fdesc=$(printf '%s\n' "$front" | sed -n 's/^description:[ \t]*//p' | sed 's/^["'\'']//; s/["'\'']$//')
-    [ "$fname" = "$name" ] || echo "$skill: frontmatter name \"$fname\" does not match directory \"$name\""
-    [ -n "$fdesc" ] || echo "$skill: frontmatter description is empty"
+def header(skill, name):
+    lines = skill.read_text().splitlines()
+    if not lines or lines[0] != "---":
+        yield "missing frontmatter"
+        return
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        yield "missing frontmatter closing delimiter"
+        return
+    data = yaml.safe_load("\n".join(lines[1:end]))
+    if not isinstance(data, dict):
+        yield "invalid frontmatter"
+        return
+    if data.get("name") != name:
+        yield f'frontmatter name "{data.get("name")}" does not match directory "{name}"'
+    desc = data.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        yield "frontmatter description is empty"
 
-    find -H "$dir" -name '*.md' | sort | while read -r md; do
-      here=$(dirname "$md")
-      refs "$md" | while IFS="$tab" read -r kind tok; do
-        case $kind in
-          skill)
-            case $tok in *[\<\{]*) continue ;; esac
-            [ -d "$root/skills/$tok" ] || echo "$md: references missing skill \"$tok\""
-            ;;
-          link)
-            tok=${tok%%#*}
-            case $tok in ''|*:*|[\{\</~]*) continue ;; esac
-            case $tok in */*|*.*) ;; *) continue ;; esac
-            [ -e "$here/$tok" ] || echo "$md: broken link \"$tok\""
-            ;;
-          code)
-            case $tok in *[[:space:]]*|*[{}\<\>*\$:#\(\)]*|[/~]*) continue ;; esac
-            case $tok in */*.*) ;; *) continue ;; esac
-            case ${tok##*/} in *.*) ;; *) continue ;; esac
-            [ -e "$here/$tok" ] || [ -e "$dir/$tok" ] || [ -e "$root/$tok" ] ||
-              echo "$md: missing path \"$tok\""
-            ;;
-        esac
-      done
-    done
-  done
-}
 
-out=$(check "$@")
-[ -z "$out" ] && exit 0
-printf '%s\n' "$out"
-exit 1
+def references(md, directory):
+    root = directory.parent.parent
+    fenced = False
+    for line in md.read_text().splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        for name in re.findall(r"the `([^`]+)` skill", line) + re.findall(
+            r"~/\.local/share/agents/skills/([^/` )]+)/SKILL\.md", line
+        ):
+            if not re.search(r"[<{]", name) and not (root / "skills" / name).is_dir():
+                yield f'references missing skill "{name}"'
+        line = re.sub(r"``[^`]+``", "", line)
+        for token in re.findall(r"`([^`]+)`", line):
+            if re.search(r"[\s{}<>*$:#()]|^[/~]", token):
+                continue
+            if "/" in token and "." in Path(token).name:
+                if not any((base / token).exists() for base in (md.parent, directory, root)):
+                    yield f'missing path "{token}"'
+        line = re.sub(r"`[^`]*`", "", line)
+        for dest in re.findall(r"\]\(([^)]*)\)", line):
+            dest = re.sub(r"""\s+(?:"[^"]*"|'[^']*')$""", "", dest.strip())
+            token = dest.split("#", 1)[0]
+            if ":" in token or token.startswith(("{", "<", "/", "~")):
+                continue
+            if ("/" in token or "." in token) and not (md.parent / token).exists():
+                yield f'broken link "{token}"'
+
+
+def markdown(directory):
+    for item in directory.iterdir():
+        if item.is_dir() and not item.is_symlink():
+            yield from markdown(item)
+        elif item.suffix == ".md":
+            yield item
+
+
+if len(sys.argv) < 2:
+    sys.exit("usage: check-skill skills/<name> ...")
+
+failed = False
+for directory in map(Path, sys.argv[1:]):
+    skill = directory / "SKILL.md"
+    try:
+        for issue in header(skill, directory.name):
+            print(f"{skill}: {issue}")
+            failed = True
+        for md in markdown(directory):
+            for issue in sorted(set(references(md, directory))):
+                print(f"{md}: {issue}")
+                failed = True
+    except (OSError, UnicodeError, yaml.YAMLError) as error:
+        print(f"{directory}: {error}")
+        failed = True
+sys.exit(int(failed))

@@ -77,3 +77,30 @@ fi
 grep -F 'frontmatter name "mismatch"' errors
 grep -F 'broken link "missing.md"' errors
 grep -F 'references missing skill "unavailable"' errors
+
+example=sample/skills/example
+cat >"$example/SKILL.md" <<'SKILL'
+---
+name: example
+description: |
+  Check a titled link.
+---
+[Example](SKILL.md "Example")
+SKILL
+"$resources/bin/check-skill" "$example"
+
+reject() {
+    if "$resources/bin/check-skill" "$example" >errors 2>&1; then
+        echo "Checker accepted $1" >&2
+        exit 1
+    fi
+    grep -F "$1" errors
+}
+
+ln -s missing "$example/broken.md"
+reject broken.md
+rm "$example/broken.md"
+printf '%s\n' --- 'name: example' 'description: |' --- >"$example/SKILL.md"
+reject 'description is empty'
+printf '%s\n' --- 'name: example' 'description: Text' >"$example/SKILL.md"
+reject 'closing delimiter'

@@ -13,9 +13,21 @@ let
   shared = lib.mapAttrs (name: _: root + "/${name}") (
     removeAttrs (builtins.readDir root) [ "skills" ]
   );
+  python = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
+  bin =
+    if builtins.pathExists (root + "/bin/check-skill") then
+      pkgs.runCommand "agent-bin" { } ''
+        mkdir "$out"
+        cp -R ${shared.bin}/. "$out/"
+        chmod u+w "$out/check-skill"
+        sed -i '1c#!${lib.getExe python}' "$out/check-skill"
+      ''
+    else
+      shared.bin;
   tree = pkgs.linkFarm "agent-resources" (
     shared
     // {
+      inherit bin;
       skills = pkgs.linkFarm "agent-skills" skills;
     }
   );
@@ -27,7 +39,7 @@ let
 in
 {
   home = {
-    packages = [ (pkgs.linkFarm "agent-helpers" { inherit (shared) bin; }) ];
+    packages = [ (pkgs.linkFarm "agent-helpers" { inherit bin; }) ];
     file = {
       ".local/share/agents".source = tree;
     }
