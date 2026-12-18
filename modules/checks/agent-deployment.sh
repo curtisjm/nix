@@ -1,4 +1,5 @@
 set -euo pipefail
+test ! -e "$resources/evals"
 export HOME="$TMPDIR/home"
 mkdir -p "$HOME" "$TMPDIR/unrelated"
 cd "$TMPDIR/unrelated"
