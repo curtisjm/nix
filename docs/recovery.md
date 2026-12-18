@@ -7,7 +7,7 @@ A system generation restores the software and managed settings. User files, auth
 1. Record the machine name, revision, disk layout and backup date offline. Verify that you can reach the recovery console and read the backup without the machine.
 2. Save unpushed commits, worktrees, notes, local application data and other irreplaceable files from the home directory. Include the local state of agent sessions you need to resume. Treat the backup as sensitive.
 3. Inventory named Docker volumes and bind mounts. Take application-consistent database dumps and record the matching application versions. Stop writers before taking filesystem copies. Test a restore in a disposable environment and check representative records. Keep the original data until the new system passes verification.
-4. Check the [SOPS recovery path](secrets.md) separately. Keep the recovery identity, ThinkPad disk passphrase and signing backup accessible offline. Never put private material in this checkout or attach it to a pull request.
+4. Check the [SOPS recovery path](secrets.md) separately. Verify that you can access the recovery vault independently of the fleet. Keep the ThinkPad disk passphrase and signing backup accessible offline. Never put private material in this checkout or attach it to a pull request.
 
 ## Restore in order
 
