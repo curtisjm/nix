@@ -208,6 +208,8 @@ with tempfile.TemporaryDirectory() as home:
     check("staged", False)
     check("ci", False)
 
+    case = "password hash in a rules comment"
+    reject(config, config.read_bytes() + b'\n# hashedPassword' + b' = "synthetic"\n')
     case = "rules-only replacement without rewrap"
     reject(config, rules(keys | {"recovery": other}).encode())
     case = "work with home server"

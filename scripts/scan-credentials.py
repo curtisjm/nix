@@ -17,20 +17,23 @@ def git(*args):
     return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
 
 
+def indexed_sops_files():
+    for record in git("ls-files", "-sz", "--", ".sops.yaml", "secrets").split(
+        b"\0"
+    )[:-1]:
+        header, name = record.split(b"\t", 1)
+        filemode, oid, stage = header.split()
+        regular = filemode.startswith(b"100") and stage == b"0"
+        yield (
+            Path(os.fsdecode(name)),
+            regular,
+            git("cat-file", "blob", oid) if regular else b"",
+        )
+
+
 def files(mode):
     if mode == "staged":
-        # A rules-only change can invalidate unchanged ciphertext in the index.
-        for record in git("ls-files", "-sz", "--", ".sops.yaml", "secrets").split(
-            b"\0"
-        )[:-1]:
-            header, name = record.split(b"\t", 1)
-            filemode, oid, stage = header.split()
-            regular = filemode.startswith(b"100") and stage == b"0"
-            yield (
-                Path(os.fsdecode(name)),
-                regular,
-                git("cat-file", "blob", oid) if regular else b"",
-            )
+        yield from indexed_sops_files()
         records = iter(
             git(
                 "diff",
@@ -191,7 +194,7 @@ def scan(mode, root):
         target.write_bytes(data)
         if path == Path(".sops.yaml"):
             allowed = recipient_sets(data) if regular else None
-        elif path.parts[0] == "secrets":
+        if path.parts[0] == "secrets":
             if not regular:
                 return f"{str(path)!a} requires a regular file"
             secrets.append(path)
