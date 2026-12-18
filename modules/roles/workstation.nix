@@ -4,6 +4,12 @@
     imports = [
       self.modules.nixos.desktop-devices
       self.modules.nixos.desktop-virtualization
+      self.modules.nixos.hyprland
+      self.modules.nixos.noctalia
+    ];
+    home-manager.users.curtis.imports = [
+      self.modules.homeManager.hyprland
+      self.modules.homeManager.noctalia
     ];
     networking.networkmanager.enable = true;
     environment.persistence."/persist".directories = [

@@ -47,6 +47,10 @@ if [[ $(uname -s) == Linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.containers
 fi
 
+if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/(features/(desktop|theme)/|checks/desktop\.|roles/workstation\.nix|hosts/thinkpad/)|themes/|scripts/build-affected$)' <<< "$files"; }; then
+  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.desktop
+fi
+
 for host in "${hosts[@]}"; do
   if [[ -n ${BASE:-} ]]; then
     changed=false

@@ -31,11 +31,11 @@ in
     };
   };
 
+  # Noctalia uses fprintd directly and login PAM for the password in parallel.
   services.fprintd = {
     enable = true;
     enablePam = false;
   };
-  security.pam.services.login.fprintAuth = true;
 
   environment.persistence."/persist".directories = [
     {
