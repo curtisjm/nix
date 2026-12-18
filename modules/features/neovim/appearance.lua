@@ -23,8 +23,27 @@ local function apply()
     vim.g.everforest_colors_override = theme.palette
   elseif theme.colorscheme == "gruvbox" then
     require("gruvbox").setup({ palette_overrides = theme.palette_overrides or {} })
+  elseif theme.colorscheme == "catppuccin-mocha" and theme.palette then
+    require("catppuccin").setup({ color_overrides = { mocha = theme.palette } })
+  elseif theme.colorscheme == "rose-pine-main" then
+    require("rose-pine").setup({ palette = { main = theme.palette } })
+  elseif theme.colorscheme == "kanagawa-wave" then
+    require("kanagawa").setup({ colors = { palette = theme.palette } })
+  elseif theme.colorscheme == "onedark" then
+    require("onedark").setup({ style = "dark", colors = theme.palette })
+  elseif theme.colorscheme == "ayu-dark" then
+    require("ayu").setup({ terminal = false, overrides = { Normal = theme.normal } })
+  elseif theme.colorscheme == "flexoki-dark" then
+    require("flexoki").setup({ highlight_groups = { Normal = theme.normal } })
   end
   vim.cmd.colorscheme(theme.colorscheme)
+  if theme.colorscheme == "nord" then
+    vim.api.nvim_set_hl(0, "Normal", theme.normal)
+  end
+  -- Some plugins leave the previous scheme's terminal colors in place.
+  for i, color in ipairs(theme.ansi or {}) do
+    vim.g["terminal_color_" .. (i - 1)] = color
+  end
 end
 
 local function load_theme()

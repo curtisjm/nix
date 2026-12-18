@@ -43,3 +43,11 @@ let
 in
 family "tokyo-night-moon" (import ./tokyo-night-moon) { }
 // family "everforest" (import ./everforest) { }
+// family "ayu-dark" (import ./ayu-dark) { }
+// family "catppuccin-mocha" (import ./catppuccin-mocha) { }
+// family "flexoki-dark" (import ./flexoki-dark) { }
+// family "gruvbox-dark" (import ./gruvbox-dark) { }
+// family "kanagawa-wave" (import ./kanagawa-wave) { }
+// family "nord" (import ./nord) { }
+// family "one-dark" (import ./one-dark) { }
+// family "rose-pine-main" (import ./rose-pine-main) { }

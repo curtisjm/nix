@@ -2,6 +2,7 @@ let
   p = import ./palette.nix;
 in
 {
+  palette = p;
   editor = {
     colorscheme = "tokyonight-moon";
     palette = p // {
