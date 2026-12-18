@@ -15,18 +15,9 @@
           self.nixosConfigurations.office-server;
       fixtures = ./_agent-fixtures;
       vendor = {
-        root = "${fixtures}/vendor";
+        root = fixtures + "/vendor";
         names = [ "selected" ];
       };
-      without =
-        omitted:
-        vendor
-        // {
-          root = builtins.path {
-            path = fixtures + "/vendor";
-            filter = path: _: baseNameOf path != omitted;
-          };
-        };
       personal = fixtures + "/first/skills";
       discover =
         upstreams:
@@ -80,8 +71,16 @@
             "personal"
             "selected"
           ];
-        assert discover { vendor = without "sibling"; } == discover { inherit vendor; };
-        assert rejected { vendor = without "selected"; };
+        assert
+          (discover { inherit vendor; }).selected == builtins.path {
+            path = vendor.root + "/selected";
+            name = "selected";
+          };
+        assert rejected {
+          missing = vendor // {
+            names = [ "absent" ];
+          };
+        };
         assert rejected {
           incomplete = {
             root = fixtures + "/first";
