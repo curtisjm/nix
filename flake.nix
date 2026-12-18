@@ -19,6 +19,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    cursor-plugins = {
+      url = "github:cursor/plugins";
+      flake = false;
+    };
     matt-skills = {
       url = "github:mattpocock/skills";
       flake = false;

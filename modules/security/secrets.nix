@@ -24,10 +24,16 @@ in
   ];
 
   flake.modules.nixos.secrets =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      specialArgs,
+      ...
+    }:
     let
-      hostFile = ../../secrets/hosts + "/${config.networking.hostName}.yaml";
-      enrolled = builtins.pathExists hostFile;
+      path = ../../secrets/hosts + "/${config.networking.hostName}.yaml";
+      hostFile = specialArgs.fleetHostFile or (if builtins.pathExists path then path else null);
+      enrolled = hostFile != null;
       password = config.sops.secrets.curtis-password-hash.path;
     in
     {

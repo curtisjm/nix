@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+url_only=0
+[ "${1:-}" = "--url" ] && { url_only=1; shift; }
+file=$(realpath "$1")
+task=$(basename "$(dirname "$file")")
+port=$((41000 + $(printf %s "$task" | cksum | cut -d' ' -f1) % 1000))
+host=$(tailscale status --json | jq -er '.Self.DNSName | rtrimstr(".") | select(length > 0)')
+url="https://$host:$port"
+[ "$url_only" = 1 ] && { echo "$url"; exit 0; }
+echo "Review at $url" >&2
+PLANNOTATOR_PORT=$port exec plannotator annotate "$file" --tailscale --gate --json
