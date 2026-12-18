@@ -19,6 +19,11 @@ in
       "personal"
     ];
     networking.hostName = "thinkpad";
-    imports = [ ./_hardware/configuration.nix ];
+    imports = [
+      nixos.root-rotation
+      inputs.disko.nixosModules.disko
+      ./_hardware/configuration.nix
+      ./_hardware/disko.nix
+    ];
   };
 }
