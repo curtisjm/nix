@@ -13,9 +13,11 @@ let
       shared;
 in
 {
-  programs.claude-code.context = instructions "claude";
-  programs.codex.context = instructions "codex";
-  programs.antigravity-cli.context.GEMINI = instructions "antigravity";
+  programs = {
+    claude-code.context = instructions "claude";
+    codex.context = instructions "codex";
+    antigravity-cli.context.GEMINI = instructions "antigravity";
+  };
   home.file.".grok/AGENTS.md".text = instructions "grok";
 
   # Grok's "agents" compatibility setting imports CLAUDE.md as a second global prompt.
