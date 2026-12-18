@@ -35,8 +35,10 @@ for i in {1..100}; do
   tmux capture-pane -pt remote | grep -qx remote && break
   sleep .05
 done
-# Ctrl+Space, enter copy mode, select the line with vi keys, then yank.
-printf '\000[0v$y' >&3
+yank_remote_line_in_vi_mode() {
+  printf '\000[0v$y' >&3
+}
+yank_remote_line_in_vi_mode
 for i in {1..100}; do [[ $(tmux show-buffer) == remote ]] && break; sleep .05; done
 echo "Over SSH: $(tmux show-buffer)"
 test "$(tmux show-buffer)" = remote

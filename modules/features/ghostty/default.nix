@@ -13,7 +13,6 @@
       home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
       programs.ghostty = {
         enable = true;
-        # Homebrew owns the app bundle on the Mac.
         package = if isDarwin then null else pkgs.ghostty;
         settings = {
           mouse-hide-while-typing = true;

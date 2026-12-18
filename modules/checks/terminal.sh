@@ -29,6 +29,8 @@ attached=$(client)
 [[ $attached == *sleep ]] || { cat ghostty.log; tmux capture-pane -p; exit 1; }
 echo "Attached $attached"
 tmux show-options -gv prefix | grep -Fx C-Space
+tmux show-options -sv escape-time | grep -Fx 0
+tmux show-options -gv prefix2 | grep -Fxi none
 tmux show-options -gwv mode-keys | grep -Fx vi
 wtype -s 500 -M ctrl -s 100 -k space -s 100 -m ctrl -s 100 -k bracketleft -s 100 -k 0 -k v -k dollar -k y -s 150
 for i in {1..50}; do tmux show-buffer >/dev/null 2>&1 && break; sleep .05; done
@@ -45,11 +47,10 @@ done
 grep -Fx com.mitchellh.ghostty windows
 grep -Fx com.mitchellh.ghostty.Dropdown windows || { cat dropdown.log; exit 1; }
 
-# Wait for both Ghostty processes to repaint before comparing backgrounds.
 pixel() {
   grim -t ppm -g "$1,360 10x10" - | tail -c 3 | od -An -tx1 | tr -d ' '
 }
-backgrounds() {
+wait_for_both_window_backgrounds() {
   local expected=$1 first="" bg pid left right
   fleet-theme status
   for bg in 000000 ffffff; do
@@ -86,17 +87,17 @@ colors() {
   echo "Starship directory $2 and error $3"
 }
 colors 82aaff '130;170;255' '197;59;83'
-backgrounds transparent
+wait_for_both_window_backgrounds transparent
 fleet-theme toggle
-backgrounds 222436
+wait_for_both_window_backgrounds 222436
 fleet-theme select everforest
-backgrounds 2d353b
+wait_for_both_window_backgrounds 2d353b
 colors a7c080 '167;192;128' '230;126;128'
 fleet-theme toggle
-backgrounds transparent
+wait_for_both_window_backgrounds transparent
 fleet-theme select tokyo-night-moon
 fleet-theme toggle
-backgrounds 222436
+wait_for_both_window_backgrounds 222436
 colors 82aaff '130;170;255' '197;59;83'
 test "$attached" = "$(client)"
 echo "Retained $attached"

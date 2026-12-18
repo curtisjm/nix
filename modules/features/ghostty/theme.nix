@@ -28,18 +28,17 @@
               ${lib.concatStringsSep "\n" (lib.imap0 (i: c: "palette = ${toString i}=${c}") roles.ansi)}
             '';
           };
-        # The dropdown runs separately from the single-instance GTK app.
         reload =
           let
             # Linux limits the process name of .ghostty-wrapped to 15 bytes.
-            findGhostty =
+            findAllGhosttyProcesses =
               if pkgs.stdenv.hostPlatform.isDarwin then
                 ''/usr/bin/pgrep -u "$UID" -fx '/Applications/Ghostty[.]app/Contents/MacOS/ghostty' ''
               else
                 ''${pkgs.procps}/bin/pgrep -u "$UID" --signal USR2 --require-handler -x 'ghostty|[.]ghostty-wrappe' '';
           in
           ''
-            if pids=$(${findGhostty}); then
+            if pids=$(${findAllGhosttyProcesses}); then
               kill -USR2 $pids
             else
               [ "$?" -eq 1 ] || exit 1

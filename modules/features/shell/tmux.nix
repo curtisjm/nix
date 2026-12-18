@@ -18,8 +18,8 @@
         focusEvents = true;
         aggressiveResize = true;
         prefix = "C-Space";
+        escapeTime = 0;
         extraConfig = ''
-          set -g prefix2 C-a
           bind q source-file "${config.xdg.configHome}/tmux/tmux.conf" \; display "Configuration reloaded"
           bind -T copy-mode-vi v send -X begin-selection
           bind -T copy-mode-vi y send -X copy-selection-and-cancel
