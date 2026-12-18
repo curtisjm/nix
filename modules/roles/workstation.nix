@@ -15,6 +15,8 @@
       "/var/lib/NetworkManager"
     ];
   };
-  flake.modules.darwin.workstation.home-manager.users.curtis.imports = [ self.modules.homeManager.ghostty ];
-  flake.modules.darwin.workstation.system.defaults.dock.mru-spaces = false;
+  flake.modules.darwin.workstation = {
+    home-manager.users.curtis.imports = [ self.modules.homeManager.ghostty ];
+    system.defaults.dock.mru-spaces = false;
+  };
 }
