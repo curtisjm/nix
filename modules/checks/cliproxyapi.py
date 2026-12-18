@@ -8,9 +8,10 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 
-def check_service(command, home, helper, key):
+def check_service(command, home, helper, key, config, server_id):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -32,6 +33,7 @@ def check_service(command, home, helper, key):
                 response = conn.getresponse()
                 assert response.status == 401
                 response.read()
+                assert json.loads(config.read_text())["server"]["server-id"] == server_id
                 assert subprocess.check_output(helper, env=env, text=True).strip() == key
                 conn.request("GET", "/v1/models", headers={"Authorization": f"Bearer {key}"})
                 assert conn.getresponse().status == 200
@@ -68,6 +70,7 @@ def check(case, home):
     assert key and key not in json.dumps(settings)
     data = json.loads(config.read_text())
     assert data["server"]["host"] == "127.0.0.1" and data["server"]["port"] == 8317
+    server_id = str(uuid.UUID(data["server"]["server-id"]))
     assert data["oauth"]["auth-dir"] == str(auth)
     assert data["access"]["api-keys"] == [key]
 
@@ -78,10 +81,11 @@ def check(case, home):
     config.write_text(json.dumps(data))
     run(case["command"])
     assert json.loads(config.read_text())["server"]["port"] == 8317
+    assert json.loads(config.read_text())["server"]["server-id"] == server_id
     assert marker.read_text() == "synthetic"
     assert run(helper) == key
     if case["service"]:
-        check_service(case["service"], home, helper, key)
+        check_service(case["service"], home, helper, key, config, server_id)
     config.write_text("{}")
     run(helper, False)
     run(case["command"], False)
