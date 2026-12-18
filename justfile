@@ -13,6 +13,7 @@ check:
     deadnix --fail flake.nix modules
     actionlint
     nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-deployment"
+    nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-helpers"
     if [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = x86_64-linux ]; then nix build --no-link --no-update-lock-file .#checks.x86_64-linux.roborev; fi
 
 check-host host:

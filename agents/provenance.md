@@ -9,3 +9,9 @@ The [skill selections](../modules/features/agents/skills.nix) use [Matt Pocock's
 The locator, analyzer, pattern finder and web researcher adapt the [original agent definitions](https://github.com/curtisjm/skills/tree/2a84999f702bf9ee85f59146610b1da456fbb3d4/agents) from [HumanLayer](https://github.com/humanlayer/skills/tree/653b6411c1f70c275a18e37673b042ff99f67ceb/plugins/rpi/agents). The shorter prompts describe the evidence each role should return and allow relevant sources available to the parent.
 
 The comment reviewer retains the [pstack prompt](https://github.com/cursor/plugins/blob/9580c23696ac8d7abed0c166f2f9918800afb819/pstack/agents/comment-sicko.md) from the original collection. Each client receives its own metadata.
+
+## Workflow helpers
+
+The [original scripts](https://github.com/curtisjm/skills/tree/2a84999f702bf9ee85f59146610b1da456fbb3d4/bin) supply `check-plan`, `gate` and `worktree-audit`. The gate reads the device DNS name from Tailscale. Run `gate --url FILE` to print the address or `gate FILE` to start a Plannotator review over the tailnet.
+
+Run `worktree-audit -b origin/main` from a repository to review cleanup candidates. It fetches remote refs and searches local Claude and Codex session files for recent work. It never removes worktrees.

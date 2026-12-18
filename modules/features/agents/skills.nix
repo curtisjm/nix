@@ -1,6 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.agents = import ./_resources.nix {
+    inherit (inputs) llm-agents;
     root = ../../../agents;
     upstreams = {
       matt-engineering = {
