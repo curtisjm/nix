@@ -105,7 +105,7 @@ INLINE_HASH = re.compile(
 )
 WIFI_HASH = re.compile(rb"""(?i)\bpassword\s*=\s*["']?hash:[a-f0-9]{32}\b""")
 SKILL_API_KEY = re.compile(
-    rb"""(?i)(?:\b|_)api[_-]?key["']?\s*[:=]\s*["']?[a-z0-9_-]{20,}"""
+    rb"""(?i)api[_-]?key["']?\s*[:=]\s*["']?[a-z0-9_-]{20,}"""
 )
 SKILL_TOKEN = re.compile(
     rb"\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_\w{20,}|sk-[\w-]{20,}|AKIA[A-Z0-9]{16})\b"
