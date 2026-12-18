@@ -64,3 +64,15 @@ sudo rmdir "$top"
 ```
 
 Review the recovered copy before restoring it. If the file belongs to a service, declare its persistence and permissions in that service's module. Keep private data out of Git. Test the root reset with `nix build --no-link -L .#checks.x86_64-linux.storage` on Linux.
+
+## Build or activate a laptop
+
+Run `just build` to build the ThinkPad configuration on x86 Linux or the MacBook configuration on Apple Silicon. Only run `just switch` when Curtis requests activation on the target laptop. It invokes nh with interactive sudo. Local Linux activation checks the hostname because the servers share the ThinkPad architecture.
+
+## Deploy a server
+
+Only deploy when Curtis selects a revision and a server. Confirm the checkout with `git status --short` and `git rev-parse HEAD`. Start from a clean checkout on either laptop. Run `just deploy office-server` or `just deploy home-server` over the tailnet. Deploy and verify one server at a time.
+
+The recipe checks the server name, evaluates the target and builds the deployment schema locally. The server builds its own system. Curtis enters the sudo password directly for activation. Deploy-rs requests rollback if activation fails or confirmation times out.
+
+After confirmation the recipe checks T3 Code, Roborev and CLIProxyAPI over SSH. A failed service check leaves the confirmed generation active. Inspect the affected user service with `journalctl --user -u <service>` before continuing. Reverting a generation leaves persistent application data in place.
