@@ -53,7 +53,7 @@
               shell_layer("notifications", "notification", ${
                 lib.boolToString (surfaces.notification.opacity < 1)
               })
-              hl.window_rule({ name = "ghostty-opacity", match = { class = "^com[.]mitchellh[.]ghostty$" },
+              hl.window_rule({ name = "ghostty-opacity", match = { class = "^com[.]mitchellh[.]ghostty([.]Dropdown)?$" },
                                opacity = "1 override 1 override 1 override" })
             '';
           };

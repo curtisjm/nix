@@ -25,7 +25,7 @@
     widget.workspaces = {
       label_source = "name";
       show_labels = true;
-      max_label_chars = 2;
+      max_label_chars = 3;
       monitors = [ ];
     };
   };

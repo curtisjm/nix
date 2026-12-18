@@ -21,3 +21,23 @@ Noctalia locks after five minutes of inactivity, turns off the screen after ten 
 Edit [Hyprland](../modules/features/desktop/hyprland/) for monitor layout, keybindings, input and window behavior. Edit [Noctalia](../modules/features/desktop/noctalia/) for shell panels, search, the lock screen and notifications. Change [idle timeouts](../modules/features/desktop/idle.nix) to adjust when the session locks, turns off the display or suspends. [Theme selection](themes.md) controls shared colors and transparency.
 
 If a saved Noctalia preference overrides the selected theme, check the effective configuration with `noctalia config export full --credentials omit`. Reset the conflicting preference in Noctalia and reapply the theme. Keep unrelated preferences intact.
+
+## Move between windows and displays
+
+Hold Super and use H, J, K or L to focus left, down, up or right. Add Shift to move the window or Ctrl to resize it. Super+Alt+L cycles through dwindle, master and scrolling layouts on the current workspace.
+
+Each monitor has ten numbered workspaces. Super+1 through Super+0 select a workspace on the focused monitor. Add Shift to move the window and follow it, or Shift+Alt to send it without following. Super+Ctrl+Tab returns to the last workspace on that monitor.
+
+| Action | Shortcut |
+| --- | --- |
+| Move a window to another monitor | Super+Shift+Ctrl+Arrow |
+| Move a workspace to another monitor | Super+Shift+Alt+Arrow |
+| Send a window to the scratchpad | Super+Alt+S |
+| Show or hide the scratchpad | Super+S |
+| Show or hide the dropdown terminal | Super+Grave |
+
+## Capture the screen
+
+Press Print to annotate a region or Shift+Print to capture the screen. Noctalia saves screenshots in `~/Pictures/Screenshots` and copies them to the clipboard. Super+Print copies a color and Super+Ctrl+Print copies recognized text.
+
+Super+Ctrl+C opens the capture menu. Press Alt+Print, choose the audio source and select whether to include a webcam overlay. The overlay uses `/dev/video0`. Choose the screen or window in the sharing dialog. Closing that dialog cancels the recording. Press Alt+Print again to stop. Recordings go to `~/Videos/Recordings`. If recording fails, check `journalctl --user -u desktop-recording.service`.
