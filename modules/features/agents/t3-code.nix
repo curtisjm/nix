@@ -31,7 +31,6 @@
           '';
         };
 
-        home.packages = [ agents.grok ];
         home.sessionVariables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
         programs.codex.settings.check_for_update_on_startup = false;
         programs.t3code = {
