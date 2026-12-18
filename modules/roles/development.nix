@@ -8,7 +8,10 @@ in
 {
   flake.modules = {
     nixos.development = profile // {
-      imports = [ self.modules.nixos.shell ];
+      imports = [
+        self.modules.nixos.shell
+        self.modules.nixos.containers
+      ];
     };
     darwin.development = profile;
     homeManager.development = {

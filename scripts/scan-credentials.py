@@ -17,8 +17,23 @@ def git(*args):
     return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
 
 
+def indexed_sops_files():
+    for record in git("ls-files", "-sz", "--", ".sops.yaml", "secrets").split(
+        b"\0"
+    )[:-1]:
+        header, name = record.split(b"\t", 1)
+        filemode, oid, stage = header.split()
+        regular = filemode.startswith(b"100") and stage == b"0"
+        yield (
+            Path(os.fsdecode(name)),
+            regular,
+            git("cat-file", "blob", oid) if regular else b"",
+        )
+
+
 def files(mode):
     if mode == "staged":
+        yield from indexed_sops_files()
         records = iter(
             git(
                 "diff",
@@ -28,6 +43,9 @@ def files(mode):
                 "--no-abbrev",
                 "--no-renames",
                 "--diff-filter=d",
+                "--",
+                ":!.sops.yaml",
+                ":!secrets",
             ).split(b"\0")[:-1]
         )
         for header in records:
@@ -66,9 +84,61 @@ def encrypted(value):
     return isinstance(value, str) and CIPHERTEXT.fullmatch(value)
 
 
-def valid_secret(path):
-    if path.suffix not in (".yaml", ".yml"):
+LAPTOPS = ("thinkpad", "mbp")
+HOSTS = (*LAPTOPS, "office-server", "home-server")
+ACCESS = {
+    "shared": HOSTS,
+    "work": (*LAPTOPS, "office-server"),
+    "personal": (*LAPTOPS, "home-server"),
+    **{f"hosts/{host}": (host,) for host in HOSTS},
+}
+
+
+def recipient_sets(data):
+    try:
+        config = yaml.load(data, Loader=SecretLoader)
+        keys = config["keys"]
+        if keys.keys() != {*HOSTS, "recovery"} or len(set(keys.values())) != len(keys):
+            return None
+        for name, key in keys.items():
+            if key == f"UNENROLLED-{name}":
+                continue
+            if (
+                not re.fullmatch(r"age1pq1[a-z0-9]+", key)
+                or subprocess.run(
+                    ["age", "-r", key], input=b"", capture_output=True, check=False
+                ).returncode
+            ):
+                return None
+        rules = []
+        allowed = {}
+        for stem, hosts in ACCESS.items():
+            recipients = [keys[name] for name in (*hosts, "recovery")]
+            rules.append(
+                {
+                    "path_regex": rf"^secrets/{stem}\.yaml$",
+                    "key_groups": [{"age": recipients}],
+                }
+            )
+            if all(key.startswith("age1pq1") for key in recipients):
+                allowed[Path(f"secrets/{stem}.yaml")] = sorted(recipients)
+        if config == {"keys": keys, "creation_rules": rules}:
+            return allowed
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError, RecursionError):
+        return None
+
+
+def hybrid_wrap(enc):
+    result = subprocess.run(
+        ["age-inspect", "--json"], input=enc.encode(), capture_output=True, check=False
+    )
+    if result.returncode:
         return False
+    info = json.loads(result.stdout)
+    return info["armor"] and info["stanza_types"] == ["mlkem768x25519"]
+
+
+def valid_secret(path, expected):
     status = subprocess.run(
         ["sops", "filestatus", path], capture_output=True, check=False
     )
@@ -85,12 +155,9 @@ def valid_secret(path):
             metadata.keys()
             <= {"age", "lastmodified", "mac", "unencrypted_suffix", "version"}
             and encrypted(metadata["mac"])
-            and metadata["age"]
+            and sorted(entry["recipient"] for entry in metadata["age"]) == expected
             and all(
-                entry.keys() == {"recipient", "enc"}
-                and entry["recipient"].startswith("age1pq1")
-                and entry["enc"].startswith("-----BEGIN AGE ENCRYPTED FILE-----")
-                and entry["enc"].rstrip().endswith("-----END AGE ENCRYPTED FILE-----")
+                entry.keys() == {"recipient", "enc"} and hybrid_wrap(entry["enc"])
                 for entry in metadata["age"]
             )
             and encrypted(payload)
@@ -115,6 +182,8 @@ SKILL_TOKEN = re.compile(
 def scan(mode, root):
     snapshot = root / "snapshot"
     snapshot.mkdir()
+    allowed = None
+    secrets = []
     for path, regular, data in files(mode):
         if path == Path(".gitleaksignore"):
             return "Repository-wide Gitleaks exclusions are disabled"
@@ -123,15 +192,24 @@ def scan(mode, root):
         target = snapshot / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+        if path == Path(".sops.yaml"):
+            allowed = recipient_sets(data) if regular else None
         if path.parts[0] == "secrets":
-            if not regular or not valid_secret(target):
-                return f"{str(path)!a} requires fully encrypted SOPS YAML"
+            if not regular:
+                return f"{str(path)!a} requires a regular file"
+            secrets.append(path)
         elif INLINE_HASH.search(data) or WIFI_HASH.search(data):
             return f"{str(path)!a} contains an inline password hash assignment"
         if "skills" in path.parts and (
             SKILL_TOKEN.search(data) or SKILL_API_KEY.search(data)
         ):
             return f"{str(path)!a} contains a possible skill credential"
+
+    if allowed is None:
+        return "Missing or invalid .sops.yaml hybrid recipient rules"
+    for path in secrets:
+        if path not in allowed or not valid_secret(snapshot / path, allowed[path]):
+            return f"{str(path)!a} requires fully encrypted SOPS YAML with exact hybrid recipients"
 
     (root / "rules.toml").write_text("[extend]\nuseDefault = true\n")
     result = subprocess.run(

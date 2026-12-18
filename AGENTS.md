@@ -42,6 +42,14 @@ Only run `just clean` when you intend to remove old generations and collect unus
 
 On the Mac, inspect `/var/log/nh-clean.err` for errors from the weekly job.
 
+## Review dependency updates
+
+Open **Actions → Update fleet inputs** to run the Sunday update early. Choose `main`. Enter space-separated names from the flake inputs or leave the field blank for all inputs.
+
+Each run starts from `main` and replaces the proposal on `automation/flake-lock`. Keep manual changes on a separate branch. The workflow needs permission to create pull requests under **Settings → Actions → General → Workflow permissions**.
+
+Read the verification link in the pull request. The update workflow checks the proposed commit on both platforms before it posts the report. GitHub can also ask for approval to repeat those checks on the bot's pull request. Check the revision before merging. Deploy each host separately.
+
 ## Recover a file from a retired ThinkPad root
 
 Mount the Btrfs top level read-only in a private directory. The names under `old_roots` start with the retirement time in Unix seconds.
@@ -64,3 +72,15 @@ sudo rmdir "$top"
 ```
 
 Review the recovered copy before restoring it. If the file belongs to a service, declare its persistence and permissions in that service's module. Keep private data out of Git. Test the root reset with `nix build --no-link -L .#checks.x86_64-linux.storage` on Linux.
+
+## Build or activate a laptop
+
+Run `just build` to build the ThinkPad configuration on x86 Linux or the MacBook configuration on Apple Silicon. Only run `just switch` when Curtis requests activation on the target laptop. It invokes nh with interactive sudo. Local Linux activation checks the hostname because the servers share the ThinkPad architecture.
+
+## Deploy a server
+
+Only deploy when Curtis selects a revision and a server. Confirm the checkout with `git status --short` and `git rev-parse HEAD`. Start from a clean checkout on either laptop. Run `just deploy office-server` or `just deploy home-server` over the tailnet. Deploy and verify one server at a time.
+
+The recipe checks the server name, evaluates the target and builds the deployment schema locally. The server builds its own system. Curtis enters the sudo password directly for activation. Deploy-rs requests rollback if activation fails or confirmation times out.
+
+After confirmation the recipe checks T3 Code, Roborev and CLIProxyAPI over SSH. A failed service check leaves the confirmed generation active. Inspect the affected user service with `journalctl --user -u <service>` before continuing. Reverting a generation leaves persistent application data in place.

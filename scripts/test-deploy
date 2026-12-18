@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bin=$(mktemp -d)
+trap 'rm -rf "$bin"' EXIT
+for tool in just bash sh jq; do
+  ln -s "$(command -v "$tool")" "$bin/$tool"
+done
+cat > "$bin/stub" <<'STUB'
+#!/usr/bin/env bash
+set -eu
+name=${0##*/}
+echo "$name $*" >> "$log"
+case "$name $*" in
+  'nix eval '*'.#deploy.nodes --apply builtins.attrNames') step=nodes; echo '["office-server","home-server"]' ;;
+  'nix eval '*'builtins.currentSystem') step=system; echo "$system" ;;
+  "nix eval "*".#nixosConfigurations.$server.config.system.build.toplevel.drvPath") step=target ;;
+  "nix build --no-update-lock-file --no-link .#checks.$system.deploy-schema") step=schema ;;
+  "hostname -s") step=hostname; echo "$machine" ;;
+  ssh*) step=health ;;
+  deploy*|nh*) step=client ;;
+  *) exit 98 ;;
+esac
+[[ $step != "$fail" ]]
+STUB
+chmod +x "$bin/stub"
+for tool in nix deploy nh ssh sudo hostname; do ln -s stub "$bin/$tool"; done
+
+export log="$bin/log" system server= fail machine=thinkpad
+run() {
+  : > "$log"
+  PATH="$bin" just "$@"
+}
+
+for system in x86_64-linux aarch64-darwin; do
+  fail=
+  if [[ $system == x86_64-linux ]]; then platform=os; host=thinkpad; else platform=darwin; host=mbp; fi
+  for action in build switch; do
+    run "$action"
+    grep -Fx "nh $platform $action --hostname $host --no-update-lock-file --elevation-strategy sudo ." "$log"
+  done
+  for server in office-server home-server; do
+    run deploy "$server"
+    grep -Fx "deploy --skip-checks .#$server" "$log"
+    grep -F "ssh -o ForwardAgent=no curtis@$server " "$log"
+    for fail in nodes system target schema; do
+      if run deploy "$server" 2>/dev/null; then exit 1; fi
+      if grep -Eq '^(deploy|ssh|sudo|nix copy) ' "$log"; then exit 1; fi
+    done
+    fail=client
+    if run deploy "$server" 2>/dev/null || grep -q '^ssh ' "$log"; then exit 1; fi
+    fail=health
+    if run deploy "$server" 2>/dev/null; then exit 1; fi
+    fail=
+  done
+done
+
+for server in thinkpad mbp office-server.system 'home-server; exit 0' ''; do
+  if run deploy "$server" 2>/dev/null; then exit 1; fi
+  [[ $(wc -l < "$log") -eq 1 ]]
+done
+
+system=aarch64-linux
+server=home-server
+if run deploy "$server" 2>/dev/null; then exit 1; fi
+if grep -Eq '^(deploy|ssh|sudo|nix copy|nix build) ' "$log"; then exit 1; fi
+
+system=x86_64-linux
+machine=office-server
+if run switch 2>/dev/null || grep -q '^nh ' "$log"; then exit 1; fi
