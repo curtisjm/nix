@@ -116,7 +116,7 @@ function expandSkill(command: string): string {
 
 - For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile; then link to it:
 
-[{TASKDIR}/show-me-{description}.html]({TASKDIR}/show-me-{description}.html)
+[{TASKDIR}/html/show-me-{description}.html]({TASKDIR}/html/show-me-{description}.html)
 
 - Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question.
 

@@ -29,7 +29,7 @@ repos:
 
 ### Proposed End State Architecture
 
-[concise outline of the proposed end state architecture with description, diagrams, psuedocode, etc according to show-me]
+[concise outline of the proposed end state architecture with description, diagrams, pseudocode, etc according to show-me]
 
 ### Design Questions
 
@@ -43,7 +43,7 @@ repos:
 [optional: short code snippet, mermaid diagram, pseudocode, etc]
 - ..
 
-Reccomendation: [....]
+Recommendation: [....]
 
 #### [title second design question]
 
@@ -53,7 +53,7 @@ Reccomendation: [....]
 
 #### [title resolved question]
 
-[option chosen] - [rationale] - [pattern to follow or psuedocode, mermaid diagram, etc]
+[option chosen] - [rationale] - [pattern to follow or pseudocode, mermaid diagram, etc]
 
 [brief summary of options not chosen with rationale]
 
@@ -70,11 +70,11 @@ These show the patterns found in the existing codebase that will be followed to 
 [summary of the pattern] - e.g. [path/to/file]
 
 ```
-[succint code examples from existing codebase demonstrating the pattern]
+[succinct code examples from existing codebase demonstrating the pattern]
 ```
 
 ```
-[succint code examples from proposed end state architecture demonstrating the pattern]
+[succinct code examples from proposed end state architecture demonstrating the pattern]
 ```
 
 #### [title Second pattern from the research]
