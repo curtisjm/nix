@@ -23,6 +23,6 @@ rm -f "$brewfile"
 
 - Confirm the default browser in System Settings. macOS may require launching Helium first.
 - Check Accessibility permissions for yabai and skhd. Test Option with H, J, K and L to move focus. Hold Shift as well to move the window.
-- Check the [Space bindings](../modules/features/macos/windows.nix) with Option to focus and Shift + Option to move a window. The configuration keeps native Spaces and disables automatic rearrangement.
+- Check the [Space bindings](../modules/features/macos/windows.nix) with Option to focus and Shift + Option to move a window. The configuration keeps native Spaces and disables automatic rearrangement. The existing global Space shortcuts take precedence over some Option accents and terminal Meta shortcuts.
 - Check the existing yabai scripting addition requirements before using Space actions. The module permits the pinned yabai binary to reload its scripting addition when the Dock restarts. This configuration does not change System Integrity Protection.
 - Check Caps Lock as Escape, Command + Space for Raycast and Touch ID for sudo. Keep the account password available.

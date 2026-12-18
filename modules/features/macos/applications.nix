@@ -14,7 +14,7 @@
 
         "claude"
         "chatgpt"
-        "t3-code" # Desktop only. Home Manager installs Numtide's CLI output.
+        "t3-code" # Desktop only.
 
         "obsidian"
         "notion"
