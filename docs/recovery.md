@@ -35,8 +35,8 @@ From a laptop, open a remote T3 project, run a project check and start a disposa
 
 ## Check the laptops
 
-On the ThinkPad, test cold boot, signed rollback and independent passphrase recovery. Test lock and unlock with a fingerprint and password. Close the lid on battery and while docked. Verify locking before sleep and inspect overnight battery drain before considering hibernation.
+On the ThinkPad, test cold boot and independent passphrase recovery. After Secure Boot enrollment, test signed rollback. Test lock and unlock with a fingerprint and password. Close the lid on battery and while docked. Verify locking before sleep and inspect overnight battery drain before considering hibernation.
 
-Try filtered search with Ctrl+N and Ctrl+P, recall a clipboard item and confirm one notification per event. Resize with Super+Ctrl+L and lock with Super+Ctrl+Shift+L. Check workspace numbering on both displays, undock, recover every window and reconnect. Check Helium and Zen separately. Reopen the Linear and Notion windows and verify session retention.
+With Noctalia enabled, try filtered launcher search with Ctrl+N and Ctrl+P, recall a clipboard item and confirm one notification per event. For revisions with Hyprland navigation bindings, resize with Super+Ctrl+L and lock with Super+Ctrl+Shift+L. Check workspace numbering on both displays, undock, recover every window and reconnect. Check Helium and Zen separately. Reopen the Linear and Notion windows and verify session retention.
 
 On the MacBook, use the [first-login checks](macbook.md#check-the-first-login) and verify Ghostty rendering and clipboard behavior. Confirm you can reconnect over the tailnet after sleep.
