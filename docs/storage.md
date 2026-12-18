@@ -1,12 +1,18 @@
 # Linux storage
 
-**Provisioning is blocked until you identify the target disk and size each layout.** The host configurations can build before installation. Building a disko provisioning script requires the inventory in that host's `_hardware/disko.nix`.
+**Verify the selected disk at the installer console before formatting.** The host configurations can build before installation. Building a disko provisioning script requires the inventory in that host's `_hardware/disko.nix`.
 
 | Host | Root at boot | Durable storage |
 | --- | --- | --- |
 | [ThinkPad](../modules/hosts/thinkpad/_hardware/disko.nix) | A fresh Btrfs subvolume | One LUKS2 container holds the compressed Btrfs filesystem, swap and a separate ext4 scratch volume. |
 | [Office server](../modules/hosts/office-server/_hardware/disko.nix) | Size-limited tmpfs | A new UEFI Proxmox guest uses separate ext4 partitions. Leave the existing guest intact. |
-| [Home server](../modules/hosts/home-server/_hardware/disko.nix) | Size-limited tmpfs | The single-disk UEFI layout is provisional. Confirm the architecture, firmware and disk inventory first. |
+| [Home server](../modules/hosts/home-server/_hardware/disko.nix) | Size-limited tmpfs | One 500 GB WD Blue SN550 holds the UEFI boot partition and seven ext4 filesystems. |
+
+## Home server
+
+The 4 GiB root limit applies to memory. On the 465.8 GiB SSD, the EFI partition takes 1 GiB. The Nix store and build directory share 128 GiB. Docker and other persistent system data share 80 GiB. Logs use 8 GiB.
+
+Temporary jobs have separate limits of 32 GiB for `/tmp`, 8 GiB for `/var/tmp` and 64 GiB for `/scratch`. The remaining 144.8 GiB goes to `/home` before filesystem overhead. A second drive is outside this layout.
 
 ## Before provisioning
 
