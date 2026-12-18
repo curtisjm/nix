@@ -44,6 +44,7 @@ in
             );
             greeterConfig =
               cfg.systemd.tmpfiles.settings."10-noctalia-greeter"."/var/lib/noctalia-greeter/greeter.toml"."L+".argument;
+            verifyTheme = ../features/desktop/noctalia/check-theme.py;
             catalog = home.xdg.dataFile."fleet/themes".source;
             account = home.home.homeDirectory;
           }

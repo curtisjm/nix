@@ -123,19 +123,7 @@
           fi
           noctalia=${config.programs.noctalia.package}/bin/noctalia
           "$noctalia" msg config-reload
-          ${pkgs.python3}/bin/python3 - "$noctalia" "$1/noctalia.toml" <<'PY'
-          import subprocess, sys, tomllib
-          command = [sys.argv[1], "config", "export", "--credentials", "omit"]
-          merged = tomllib.loads(subprocess.check_output(command, text=True))
-          def check(expected, active, path=""):
-              for key, value in expected.items():
-                  if isinstance(value, dict):
-                      check(value, active.get(key, {}), path + key + ".")
-                  elif active.get(key) != value:
-                      sys.exit(f"noctalia: saved override masks {path}{key}")
-          with open(sys.argv[2], "rb") as theme:
-              check(tomllib.load(theme), merged)
-          PY
+          ${pkgs.python3}/bin/python3 ${./check-theme.py} "$noctalia" "$1/noctalia.toml"
         '';
       };
     };

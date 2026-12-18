@@ -12,6 +12,7 @@ for theme in tokyo-night-moon everforest; do
     images=("$catalog/$theme/$transparent"/*)
     ln -sfnT "${images[0]}" "$HOME/.local/state/fleet/current"
     noctalia config validate
+    python3 "$verifyTheme" noctalia "$HOME/.local/state/fleet/current/noctalia.toml"
     noctalia config export full --credentials omit > merged.toml
     python3 - "$theme" "$transparent" "$greeterConfig" <<'PY'
 import sys, tomllib
