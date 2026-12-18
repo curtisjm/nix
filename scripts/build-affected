@@ -27,6 +27,10 @@ if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(
   nix build --no-link --no-update-lock-file .#checks.x86_64-linux.deploy-activate .#checks.x86_64-linux.deploy-vm
 fi
 
+if [[ $system == x86_64-linux ]] && { [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/(features/(shell|ghostty|theme)/|roles/|checks/terminal)|themes/|scripts/build-affected$)' <<< "$files"; }; then
+  nix build --no-link --no-update-lock-file .#checks.x86_64-linux.terminal
+fi
+
 if [[ -z ${BASE:-} ]] || grep -Eq '^(flake\.(nix|lock)$|modules/features/(neovim|development)/|scripts/build-affected$)' <<< "$files"; then
   nix build --no-link --no-update-lock-file ".#checks.$system.neovim" ".#checks.$system.neovim-workflow"
 fi
