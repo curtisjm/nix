@@ -1,0 +1,49 @@
+# Agent integrations
+
+The [catalog](../modules/features/agents/mcp) defines the Model Context Protocol servers that each machine can select.
+
+| Group | Servers | Machines |
+| --- | --- | --- |
+| Shared | Linear | All four |
+| Work | Asana, Attio, Granola, PostHog, Slack | Both laptops and office-server |
+| Personal | Convex, Vercel | Both laptops and home-server |
+
+Each host selects groups through `fleet.agents.mcp.groups`. The shared group applies by default. Individual exclusions override both group selections and individual additions.
+
+## Client support
+
+- Claude Code uses [Slack's published registration](https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude/). The other clients omit Slack because [Slack requires a separate app registration](https://docs.slack.dev/ai/slack-mcp-server/connect-to-harnesses/).
+- Claude Code and Codex register Vercel. [Vercel's supported clients](https://vercel.com/docs/agent-resources/vercel-mcp) omit Antigravity CLI.
+- Convex runs the project's installed CLI through `npx --no-install`. The project must provide Convex before the server can start.
+
+## Account settings
+
+Codex disables apps in its user settings and system requirements. Claude Code disables web connectors and plugin sync. These settings cover the managed clients. The generated file checks cannot confirm the tools a signed-in session receives from its host.
+
+## Connect Claude Code
+
+Each machine runs its own CLIProxyAPI service on `127.0.0.1:8317`. Claude Code reads the local endpoint and key helper from its settings. Other clients keep their own provider settings.
+
+After the first service start, run `cliproxyapi -config "$HOME/.local/state/cliproxyapi/config.yaml" -claude-login` separately on each machine. Add `-no-browser` for a remote session. The service keeps the local key in `~/.local/state/cliproxyapi/config.yaml` and account state in the adjacent `auth` directory. Restarting the service rewrites the endpoint settings and preserves both the key and the account state. Keep this directory private.
+
+On Linux, check `systemctl --user status cliproxyapi`. On the MacBook, check `launchctl list | grep cliproxyapi` after signing in to macOS. If the helper reports a missing key, check the service before starting a new Claude Code session.
+
+## Run a review
+
+Run `roborev review --wait HEAD` for a single review in any repository. The fleet default is Codex. A repository can choose a different reviewer with `review_agent` in `.roborev.toml`.
+
+To start automatic reviews in a clone, run `roborev-enroll` there. After the next eligible commit, run `roborev-enroll --verify`. The command checks that Roborev queued exactly one automatic review for the current commit and reports its reviewer.
+
+Enrollment stops if Git uses a custom hooks directory or an existing hook would conflict. If your hook manager supports repository-specific commands, add `roborev post-commit` once to this repository's post-commit hook. Check the job with `roborev job list`. The enrollment verifier expects the hook that Roborev installs itself.
+
+## Check a server
+
+Both servers start T3 Code and Roborev as user services at boot. Run `systemctl --user status t3code roborev` as Curtis to inspect them. Both listen on loopback. Use an SSH tunnel over the tailnet for remote access. Run `t3 pair` in a private terminal when you need a pairing link.
+
+T3 Code includes OpenCode as an optional provider. The fleet configures no MCP servers for OpenCode.
+
+## Update the tools
+
+The flake lockfile pins Claude Code, Codex, Antigravity CLI, Grok and T3 Code through Numtide. The [local packages](../packages) pin Roborev, Vercel and Playwright separately. When updating one of those packages, change its version and source hashes together. The package build checks the installed version.
+
+The MacBook and office-server include the AWS CLI and Session Manager plugin. The MacBook also includes the Vercel and Playwright CLIs.

@@ -13,7 +13,15 @@ in
   };
 
   flake.modules.nixos.office-server = {
+    home-manager.users.curtis.fleet.agents.mcp.groups = [
+      "shared"
+      "work"
+    ];
     networking.hostName = "office-server";
-    imports = [ ./_hardware/configuration.nix ];
+    imports = [
+      inputs.disko.nixosModules.disko
+      ./_hardware/configuration.nix
+      ./_hardware/disko.nix
+    ];
   };
 }

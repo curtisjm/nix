@@ -7,17 +7,17 @@ let
 in
 {
   flake.modules.nixos.base = {
+    system.stateVersion = "26.11";
     imports = [
+      self.modules.nixos.secrets
       inputs.home-manager.nixosModules.home-manager
       self.modules.nixos.maintenance
       inputs.impermanence.nixosModules.impermanence
+      self.modules.nixos.impermanence
+      self.modules.nixos.temporary-storage
+      self.modules.nixos.storage-monitoring
     ];
     boot.loader.systemd-boot.enable = true;
-    fileSystems."/boot" = {
-      device = "/dev/disk/by-label/ESP";
-      fsType = "vfat";
-      options = [ "umask=0077" ];
-    };
     nix.settings.experimental-features = [
       "nix-command"
       "flakes"
@@ -30,13 +30,13 @@ in
     home-manager = home // {
       users.curtis.home.stateVersion = "26.11";
     };
-    system.stateVersion = "26.11";
   };
 
   flake.modules.darwin.base = {
     imports = [
       inputs.home-manager.darwinModules.home-manager
       self.modules.darwin.maintenance
+      self.modules.darwin.secrets
     ];
     nix.enable = false;
     users.users.curtis.home = "/Users/curtis";

@@ -49,3 +49,26 @@ Open **Actions → Update fleet inputs** to run the Sunday update early. Choose 
 Each run starts from `main` and replaces the proposal on `automation/flake-lock`. Keep manual changes on a separate branch. The workflow needs permission to create pull requests under **Settings → Actions → General → Workflow permissions**.
 
 Read the verification link in the pull request. The update workflow checks the proposed commit on both platforms before it posts the report. GitHub can also ask for approval to repeat those checks on the bot's pull request. Check the revision before merging. Deploy each host separately.
+
+## Recover a file from a retired ThinkPad root
+
+Mount the Btrfs top level read-only in a private directory. The names under `old_roots` start with the retirement time in Unix seconds.
+
+```sh
+top=$(sudo mktemp -d /run/inspect-root.XXXXXX)
+device=$(findmnt -n -o SOURCE --nofsroot /)
+sudo mount -t btrfs -o ro,subvolid=5 "$device" "$top"
+sudo ls -1 "$top/old_roots"
+```
+
+Choose the timestamp and UUID from the listing. Replace the example paths with the file you need.
+
+```sh
+previous="$top/old_roots/TIMESTAMP-UUID"
+sudo diff -u "$previous/etc/example.conf" /etc/example.conf
+sudo install -m 0600 -o "$USER" "$previous/etc/example.conf" "$HOME/recovered.conf"
+sudo umount "$top"
+sudo rmdir "$top"
+```
+
+Review the recovered copy before restoring it. If the file belongs to a service, declare its persistence and permissions in that service's module. Keep private data out of Git. Test the root reset with `nix build --no-link -L .#checks.x86_64-linux.storage` on Linux.
