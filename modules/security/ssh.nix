@@ -1,7 +1,7 @@
 { lib, ... }:
 let
   keys = {
-    thinkpad = null;
+    thinkpad = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAZIJxbK9I31oO9gjG0u6lWw6qn6svn1+KiD1MenNtpB";
     mbp = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOKZ1VYrqOkty/ZGWIVktPKjajUZcITYmT7qYhLJSq9H";
     office-server = null;
     home-server = null;
