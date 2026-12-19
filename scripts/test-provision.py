@@ -113,6 +113,8 @@ fi
 case "$1" in
     eval)
         if [[ $* == *openssh.enable ]]; then echo "${ENABLED:-true}"
+        elif [[ $* == *.nix.settings.substituters ]]; then echo "https://cache.example.org https://cache.nixos.org"
+        elif [[ $* == *.nix.settings.trusted-public-keys ]]; then echo "key1 key2"
         elif [[ ${MISSING:-} ]]; then exit 1
         else echo "$DISK"; fi ;;
     run)
@@ -125,7 +127,15 @@ esac
 """,
     )
     stub("mount-only", "echo mount-only >>events")
-    stub("nixos-install", '[[ $* == *"?rev=$REV#thinkpad" ]]; echo nixos-install >>events')
+    stub(
+        "nixos-install",
+        r"""
+[[ $1 == --option && $2 == extra-substituters && $3 == "https://cache.example.org https://cache.nixos.org" ]]
+[[ $4 == --option && $5 == extra-trusted-public-keys && $6 == "key1 key2" ]]
+[[ $* == *"?rev=$REV#thinkpad" ]]
+echo nixos-install >>events
+""",
+    )
     tool("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", "installer")
     installer = tool("ssh-keygen", "-lf", "installer.pub").decode().split()[1]
     stub(
