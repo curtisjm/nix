@@ -6,6 +6,21 @@
     package = null;
     portalPackage = null;
     configType = "lua";
+    extraLuaFiles = {
+      displays = {
+        autoLoad = false;
+        content = builtins.readFile ./displays.lua;
+      };
+      workspaces = {
+        autoLoad = false;
+        content = builtins.readFile ./workspaces.lua;
+      };
+      "bindings.capture" = builtins.readFile ./bindings/capture.lua;
+      "bindings.media" = builtins.readFile ./bindings/media.lua;
+      "bindings.navigation" = builtins.readFile ./bindings/navigation.lua;
+      "bindings.utilities" = builtins.readFile ./bindings/utilities.lua;
+      "bindings.workspaces" = builtins.readFile ./bindings/workspaces.lua;
+    };
     settings.config = {
       general = {
         border_size = 2;
