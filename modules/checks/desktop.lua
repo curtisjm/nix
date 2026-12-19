@@ -87,7 +87,7 @@ local function disconnect(screen, backup)
 end
 package.path = os.getenv("XDG_CONFIG_HOME") .. "/hypr/?.lua;" .. package.path
 local saved = assert(io.open(os.getenv("XDG_STATE_HOME") .. "/hypr-monitors", "w"))
-saved:write("Display desk\nDisplay  DP-9\n")
+saved:write("Display desk\nDisplay  ABC-123\nDisplay  DP-9\n")
 saved:close()
 for i = 1, #arg do dofile(arg[i]) end
 assert(press("Print").args == "desktop-capture region")
@@ -144,7 +144,7 @@ assert(moved.monitor == dock and moved.name == "1")
 disconnect(dock, panel)
 local anonymous = connect("DP-2", "")
 local remembered = anonymous.active_workspace.id
-assert(remembered == 21, "legacy connector assignment lost")
+assert(remembered == 31, "legacy connector assignment lost")
 disconnect(anonymous, panel)
 assert(connect("DP-3", "").active_workspace.id == remembered, "connector changed assignment")
 disconnect(screens["DP-3"], panel)

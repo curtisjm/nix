@@ -33,6 +33,7 @@ return function(attached, attach, release_workspace_block, external_first)
     if panel_name and hide ~= disabled then
       disabled = hide
       if hide and panel and panel.active_workspace then panel_slot = panel.active_workspace.id end
+      -- Hyprland 0.57.2 hlMonitor copies the existing output rule before applying fields (LuaBindingsConfigRules.cpp).
       hl.monitor({ output = panel_name, disabled = hide })
     end
 

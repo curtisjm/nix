@@ -16,7 +16,9 @@ local function external_first(monitor)
   for _, first in pairs(attached) do taken[first] = true end
   for i, name in ipairs(blocks) do
     local first = slots * i + 1
-    local legacy = monitor.serial == "" and name:match("^(.*) [%w-]+%-%d+$") == identity
+    local legacy = monitor.serial == "" and (
+      name:match("^(.*) DP%-%d+$") == identity or name:match("^(.*) HDMI%-A%-%d+$") == identity
+    )
     if (name == identity or legacy) and not taken[first] then return first end
   end
   table.insert(blocks, identity)
