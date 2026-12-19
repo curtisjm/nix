@@ -218,8 +218,15 @@ def run(args, directory):
     if ssh:
         anywhere("install,reboot")
     else:
+        cache_options = []
+        for setting in ("substituters", "trusted-public-keys"):
+            value = output(
+                "nix", "eval", "--no-update-lock-file", "--raw", "--apply", "builtins.toString",
+                f"{config}.nix.settings.{setting}",
+            )
+            cache_options.extend(["--option", f"extra-{setting}", value])
         subprocess.run(
-            ["nixos-install", "--no-root-passwd", "--flake", f"{flake}#{host}"],
+            ["nixos-install", *cache_options, "--no-root-passwd", "--flake", f"{flake}#{host}"],
             check=True,
         )
         print("Reboot the ThinkPad from the console.")
