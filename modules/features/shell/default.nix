@@ -4,8 +4,6 @@
     users.users.curtis.shell = pkgs.zsh;
   };
 
-  flake.modules.homeManager.shell.home.sessionVariables.NH_FLAKE = "$HOME/nix";
-
   flake.modules.homeManager.shell.programs = {
     zsh = {
       enable = true;
