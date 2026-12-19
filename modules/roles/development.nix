@@ -22,6 +22,7 @@ in
         self.modules.homeManager.neovim
       ];
       programs.git.enable = true;
+      home.sessionVariables.NH_FLAKE = "$HOME/nix";
     };
   };
 }

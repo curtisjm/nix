@@ -43,14 +43,17 @@ _local action:
     set -eu
     system=$(nix eval --impure --raw --expr builtins.currentSystem)
     case "$system" in
-        x86_64-linux) platform=os; host=thinkpad ;;
+        x86_64-linux)
+            platform=os
+            host=$(hostname -s)
+            case "$host" in
+                thinkpad|home-server|office-server) ;;
+                *) echo "Unknown fleet host: $host" >&2; exit 1 ;;
+            esac
+            ;;
         aarch64-darwin) platform=darwin; host=mbp ;;
         *) echo "Unsupported platform: $system" >&2; exit 1 ;;
     esac
-    if [[ {{quote(action)}} == switch && $platform == os && $(hostname -s) != "$host" ]]; then
-        echo "Local Linux activation requires the ThinkPad." >&2
-        exit 1
-    fi
     nh "$platform" {{quote(action)}} --hostname "$host" --no-update-lock-file --elevation-strategy sudo .
 
 deploy server:

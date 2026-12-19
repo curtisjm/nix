@@ -1,6 +1,6 @@
 # Update an enrolled machine
 
-Use this procedure only after installation and enrollment. Run the commands from the fleet checkout on a laptop. Start from a clean, reviewed revision so another laptop can reproduce the same deployment.
+Use this procedure only after installation and enrollment. Keep the fleet checkout at `~/nix` on each machine. On a new machine with GitHub SSH access, run `git clone git@github.com:curtisjm/nix.git ~/nix`. Run the recipes from that checkout. Start from a clean, reviewed revision so another laptop can reproduce the same deployment.
 
 ## Check the revision
 
@@ -8,13 +8,19 @@ Run `nix develop`, then `just check`. To check one host during an edit, run `jus
 
 The [update workflow](../.github/workflows/update.yml) runs on Sundays and accepts a space-separated list of input names on a manual run. It proposes lockfile changes for review. Check the workflow summary for skipped builds before merging. Homebrew upgrades run separately.
 
-## Switch a laptop
+## Rebuild this machine
 
-1. Run `just build` on the laptop you intend to update. The recipe chooses the ThinkPad on x86 Linux and the MacBook on Apple silicon.
-2. On the MacBook, [preview Homebrew cleanup](macbook.md) before switching. Review every removal and associated data directory.
-3. Run `just switch` and authenticate when prompted. Check your shell and open a new editor session.
+1. Run `cd ~/nix` and `git pull --ff-only` to pick up merged changes.
+2. Run `just build`. Linux uses the short hostname to select `thinkpad`, `home-server` or `office-server`. Apple silicon uses `mbp`.
+3. On the MacBook, [preview Homebrew cleanup](macbook.md) and review every removal.
+4. Run `just switch` as your normal user. Authenticate when prompted for sudo.
+5. On a server, run `systemctl --user is-active t3code roborev cliproxyapi` and check for three `active` lines. A local switch skips the remote service checks.
 
-## Update a server
+After activation, open a new login shell. Home Manager sets `NH_FLAKE` to `$HOME/nix`, so you can run `nh os switch` on Linux or `nh darwin switch --hostname mbp` on the Mac from any directory. The Just recipes always use the checkout you run them from.
+
+A local switch has no automatic rollback if you lose SSH. For changes to networking, SSH or authentication, use the remote procedure from a laptop.
+
+## Deploy to a server from a laptop
 
 1. Confirm [SSH access](ssh.md) and console recovery. Keep your current SSH session open.
 2. Run `just deploy office-server` or `just deploy home-server`. The recipe validates the target and schema before sending the build to the selected server. Authenticate at the interactive sudo prompt.
