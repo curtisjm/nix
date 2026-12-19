@@ -25,7 +25,7 @@ This flake defines three NixOS machines and one Mac. Each host selects its roles
 
 - [Restore user data and verify first login](docs/recovery.md)
 - [Storage layouts and recovery](docs/storage.md)
-- [Update a laptop or deploy to a server](docs/operations.md)
+- [Rebuild locally or deploy to a server](docs/operations.md)
 - [Enroll SOPS recipients](docs/secrets.md)
 - [Connect over the tailnet](docs/ssh.md)
 - [Review firewall and privilege settings](docs/security.md)

@@ -14,6 +14,7 @@ The [update workflow](../.github/workflows/update.yml) runs on Sundays and accep
 2. Run `just build`. Linux uses the short hostname to select `thinkpad`, `home-server` or `office-server`. Apple silicon uses `mbp`.
 3. On the MacBook, [preview Homebrew cleanup](macbook.md) and review every removal.
 4. Run `just switch` as your normal user. Authenticate when prompted for sudo.
+5. On a server, run `systemctl --user is-active t3code roborev cliproxyapi` and check for three `active` lines. A local switch skips the remote service checks.
 
 After activation, open a new login shell. Home Manager sets `NH_FLAKE` to `$HOME/nix`, so you can run `nh os switch` on Linux or `nh darwin switch --hostname mbp` on the Mac from any directory. The Just recipes always use the checkout you run them from.
 

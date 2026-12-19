@@ -75,9 +75,11 @@ sudo rmdir "$top"
 
 Review the recovered copy before restoring it. If the file belongs to a service, declare its persistence and permissions in that service's module. Keep private data out of Git. Test the root reset with `nix build --no-link -L .#checks.x86_64-linux.storage` on Linux.
 
-## Build or activate a laptop
+## Build or activate this machine
 
-Run `just build` to build the ThinkPad configuration on x86 Linux or the MacBook configuration on Apple Silicon. Only run `just switch` when Curtis requests activation on the target laptop. It invokes nh with interactive sudo. Local Linux activation checks the hostname because the servers share the ThinkPad architecture.
+Run `just build` on the target machine. Linux selects `thinkpad`, `home-server` or `office-server` from `hostname -s` and rejects other names. Apple silicon selects `mbp`.
+
+Only run `just switch` when Curtis requests local activation on that machine. It invokes nh with interactive sudo. On a server, follow the [local service checks](docs/operations.md#rebuild-this-machine). Prefer remote deployment for changes that could interrupt access.
 
 ## Deploy a server
 
