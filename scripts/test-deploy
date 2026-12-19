@@ -34,10 +34,18 @@ run() {
 
 for system in x86_64-linux aarch64-darwin; do
   fail=
-  if [[ $system == x86_64-linux ]]; then platform=os; host=thinkpad; else platform=darwin; host=mbp; fi
-  for action in build switch; do
-    run "$action"
-    grep -Fx "nh $platform $action --hostname $host --no-update-lock-file --elevation-strategy sudo ." "$log"
+  if [[ $system == x86_64-linux ]]; then
+    platform=os
+    machines=(thinkpad office-server home-server)
+  else
+    platform=darwin
+    machines=(mbp)
+  fi
+  for machine in "${machines[@]}"; do
+    for action in build switch; do
+      run "$action"
+      grep -Fx "nh $platform $action --hostname $machine --no-update-lock-file --elevation-strategy sudo ." "$log"
+    done
   done
   for server in office-server home-server; do
     run deploy "$server"
@@ -66,5 +74,7 @@ if run deploy "$server" 2>/dev/null; then exit 1; fi
 if grep -Eq '^(deploy|ssh|sudo|nix copy|nix build) ' "$log"; then exit 1; fi
 
 system=x86_64-linux
-machine=office-server
-if run switch 2>/dev/null || grep -q '^nh ' "$log"; then exit 1; fi
+machine=unknown
+for action in build switch; do
+  if run "$action" 2>/dev/null || grep -q '^nh ' "$log"; then exit 1; fi
+done
