@@ -31,10 +31,10 @@ local function dispatch(action)
   end
 end
 
-local panel_disabled = false
+local panel_disabled, panel_name = false, "eDP-1"
 hl = {
   monitor = function(rule)
-    assert(rule.output == "eDP-1")
+    assert(rule.output == panel_name)
     panel_disabled = rule.disabled
   end,
   get_monitors = function()
@@ -86,6 +86,9 @@ local function disconnect(screen, backup)
   hooks["monitor.removed"](screen)
 end
 package.path = os.getenv("XDG_CONFIG_HOME") .. "/hypr/?.lua;" .. package.path
+local saved = assert(io.open(os.getenv("XDG_STATE_HOME") .. "/hypr-monitors", "w"))
+saved:write("Display desk\nDisplay  DP-9\n")
+saved:close()
 for i = 1, #arg do dofile(arg[i]) end
 assert(press("Print").args == "desktop-capture region")
 assert(press("ALT+Print").args == "desktop-capture record")
@@ -141,6 +144,7 @@ assert(moved.monitor == dock and moved.name == "1")
 disconnect(dock, panel)
 local anonymous = connect("DP-2", "")
 local remembered = anonymous.active_workspace.id
+assert(remembered == 21, "legacy connector assignment lost")
 disconnect(anonymous, panel)
 assert(connect("DP-3", "").active_workspace.id == remembered, "connector changed assignment")
 disconnect(screens["DP-3"], panel)
@@ -173,4 +177,10 @@ press("switch:on:Lid Switch")
 disconnect(panel, desk)
 disconnect(desk, nil)
 assert(not panel_disabled, "unplug left laptop panel disabled")
+press("switch:off:Lid Switch")
+panel_name = "eDP-2"
+panel = connect(panel_name, "panel")
+connect("HDMI-A-1", "projector")
+press("switch:on:Lid Switch")
+assert(panel_disabled and panel.active_workspace.id == 1)
 print(count .. " unique shortcuts, split displays, lid handoff and redock passed")

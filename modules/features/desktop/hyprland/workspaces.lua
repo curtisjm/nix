@@ -16,7 +16,8 @@ local function external_first(monitor)
   for _, first in pairs(attached) do taken[first] = true end
   for i, name in ipairs(blocks) do
     local first = slots * i + 1
-    if name == identity and not taken[first] then return first end
+    local legacy = monitor.serial == "" and name:match("^(.*) [%w-]+%-%d+$") == identity
+    if (name == identity or legacy) and not taken[first] then return first end
   end
   table.insert(blocks, identity)
   local out = assert(io.open(file, "a"))
@@ -57,12 +58,10 @@ local function attach(monitor, first, preferred)
   end
 end
 
-local function detach(monitor)
+local function release_workspace_block(monitor)
   local first = attached[monitor.name]
   if not first then return end
   attached[monitor.name] = nil
-  -- Hyprland carries occupied workspaces to a surviving output. Keep them
-  -- reachable via m+1/m-1 but release all empty placeholders until redock.
   for id = first, first + slots - 1 do
     rules[id]:set_enabled(false)
     local guest = hl.get_workspace(id)
@@ -72,7 +71,7 @@ local function detach(monitor)
   end
 end
 
-local reconcile = require("displays")(attached, attach, detach, external_first)
+local reconcile = require("displays")(attached, attach, release_workspace_block, external_first)
 
 hl.on("config.reloaded", function()
   for _, ws in ipairs(hl.get_workspaces()) do
