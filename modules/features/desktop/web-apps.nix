@@ -42,6 +42,9 @@
         notion = webApp "Notion" "https://www.notion.so/" (
           icon "notion" "sha256-OF02Dpltw2u1ln7j7rG9shtp/st0sHhMU1dBVqlz9vE="
         );
+        zoom = webApp "Zoom" "https://app.zoom.us/" (
+          icon "zoom" "sha256-rQT8FK8/7NzIp21/tcY8Ap7SbHlTYbPKWWL4GoarOt0="
+        );
       };
     };
 }
