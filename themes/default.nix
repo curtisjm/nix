@@ -6,6 +6,13 @@ let
     size = 12;
     rounding = 10;
     gaps = 6;
+    borderSize = 2;
+    blur = { };
+    bar = {
+      position = "right";
+      margin = 0;
+      thickness = 34;
+    };
     animations = true;
     surfaces = {
       active.opacity = 0.98;
@@ -33,10 +40,6 @@ let
       theme
       // {
         inherit name;
-        wallpapers = import ./wallpapers.nix {
-          inherit pkgs;
-          inherit (theme) roles;
-        };
         appearance = lib.recursiveUpdate (lib.recursiveUpdate defaults theme.appearance) overrides;
       }
     ) ({ ${id} = { }; } // variants);

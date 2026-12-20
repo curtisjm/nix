@@ -3,7 +3,6 @@
     bar = {
       order = [ "main" ];
       main = {
-        position = "right";
         reserve_space = true;
         start = [
           "launcher"

@@ -37,5 +37,27 @@ in
     colorscheme = "flexoki-dark";
     normal = { inherit (roles) bg fg; };
   };
-  appearance = { };
+  wallpapers = {
+    primary = ./village.jpg;
+    secondary = ./berries.jpg;
+  };
+  appearance = {
+    rounding = 2;
+    gaps = 5;
+    borderSize = 1;
+    animations = false;
+    bar.thickness = 32;
+    surfaces = {
+      active.opacity = 1.00;
+      inactive.opacity = 1.00;
+      ghostty.opacity = 1.00;
+      bar.opacity = 1.00;
+      dock.opacity = 1.00;
+      windows.blur = false;
+      bar.blur = false;
+      dock.blur = false;
+      panel.mode = "solid";
+      notification.opacity = 1.0;
+    };
+  };
 }

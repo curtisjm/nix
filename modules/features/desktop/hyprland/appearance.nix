@@ -23,14 +23,21 @@
             "hyprland.lua" =
               "return "
               + lib.generators.toLua { } {
-                inherit (appearance) gaps rounding animations;
+                inherit (appearance)
+                  gaps
+                  rounding
+                  animations
+                  borderSize
+                  ;
+                blur = appearance.blur // {
+                  enabled = surfaces.windows.blur;
+                };
                 accent = lib.removePrefix "#" roles.accent;
                 border = lib.removePrefix "#" roles.border;
                 inherit (surfaces)
                   active
                   inactive
                   fullscreen
-                  windows
                   bar
                   dock
                   ;

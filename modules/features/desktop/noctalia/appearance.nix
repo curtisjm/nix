@@ -87,6 +87,7 @@
             name,
             surfaces,
             wallpaper,
+            filename,
             appearance,
             ...
           }:
@@ -98,14 +99,24 @@
               custom_palette = "fleet-${name}"
               [shell]
               font_family = "${appearance.font}"
+              corner_radius_scale = ${toString (appearance.rounding / 10.0)}
               [shell.animation]
               enabled = ${lib.boolToString appearance.animations}
               [shell.panel]
               transparency_mode = "${surfaces.panel.mode}"
+              border_width = ${toString appearance.borderSize}
               [bar.main]
+              position = "${appearance.bar.position}"
+              margin_ends = ${toString appearance.bar.margin}
+              margin_edge = ${toString appearance.bar.margin}
+              thickness = ${toString appearance.bar.thickness}
+              border_width = ${toString appearance.borderSize}
+              radius = ${toString appearance.rounding}
+              capsule_radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.bar.opacity}
               compositor_blur = ${lib.boolToString surfaces.bar.blur}
               [dock]
+              radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.dock.opacity}
               compositor_blur = ${lib.boolToString surfaces.dock.blur}
               [notification]
@@ -113,7 +124,7 @@
               [osd]
               background_opacity = ${toString surfaces.osd.opacity}
               [wallpaper.default]
-              path = "${config.xdg.dataHome}/fleet/themes/${name}/true/${wallpaper}/wallpaper.png"
+              path = "${config.xdg.dataHome}/fleet/themes/${name}/true/${wallpaper}/${filename}"
             '';
           };
         reload = ''

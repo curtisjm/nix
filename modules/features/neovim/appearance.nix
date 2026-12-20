@@ -27,11 +27,21 @@
     };
 
   flake.modules.homeManager.neovim =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      useTerminal = pkgs.stdenv.hostPlatform.isLinux && config.programs.ghostty.enable;
+    in
     {
       fleet.theme.apps.neovim = {
+        events = [ "select" ] ++ pkgs.lib.optional useTerminal "toggle";
         render = theme: {
-          "neovim.json" = builtins.toJSON (theme.editor // { inherit (theme.roles) ansi; });
+          "neovim.json" = builtins.toJSON (
+            theme.editor
+            // {
+              inherit (theme.roles) ansi;
+              transparent = useTerminal && theme.surfaces.ghostty.opacity < 1;
+            }
+          );
         };
         reload = ''
           failed=0

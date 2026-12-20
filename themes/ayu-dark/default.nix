@@ -37,5 +37,27 @@ in
     colorscheme = "ayu-dark";
     normal = { inherit (roles) bg fg; };
   };
-  appearance = { };
+  wallpapers = {
+    primary = ./canal.jpg;
+    secondary = ./city.jpg;
+  };
+  appearance = {
+    rounding = 3;
+    gaps = 4;
+    borderSize = 1;
+    animations = false;
+    bar.position = "top";
+    bar.thickness = 30;
+    blur = {
+      size = 4;
+      passes = 2;
+    };
+    surfaces = {
+      active.opacity = 0.95;
+      inactive.opacity = 0.91;
+      ghostty.opacity = 0.94;
+      bar.opacity = 0.92;
+      dock.opacity = 0.92;
+    };
+  };
 }

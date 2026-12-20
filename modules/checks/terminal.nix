@@ -38,6 +38,7 @@ in
             nativeBuildInputs = with pkgs; [
               laptop.fleet.theme.package
               laptop.programs.ghostty.package
+              self.packages.${system}.neovim
               laptop.programs.tmux.package
               laptop.programs.starship.package
               dbus
@@ -57,7 +58,14 @@ in
             catalog = import ../features/theme/_lib/catalog.nix {
               inherit pkgs;
               inherit (laptop.fleet.theme) themes default;
-              apps = { inherit (laptop.fleet.theme.apps) ghostty tmux starship; };
+              apps = {
+                inherit (laptop.fleet.theme.apps)
+                  ghostty
+                  tmux
+                  starship
+                  neovim
+                  ;
+              };
             };
             ghosttyConfig = laptop.xdg.configFile."ghostty/config".source;
             tmuxConfig = laptop.xdg.configFile."tmux/tmux.conf".source;

@@ -4,6 +4,7 @@ local theme = dofile(state .. "/fleet/current/hyprland.lua")
 hl.config({
   general = {
     gaps_in = theme.gaps,
+    border_size = theme.borderSize,
     col = { active_border = "rgb(" .. theme.accent .. ")", inactive_border = "rgb(" .. theme.border .. ")" },
   },
   decoration = {
@@ -11,10 +12,12 @@ hl.config({
     active_opacity = theme.active.opacity,
     inactive_opacity = theme.inactive.opacity,
     fullscreen_opacity = theme.fullscreen.opacity,
-    blur = { enabled = theme.windows.blur },
+    blur = theme.blur,
   },
   animations = { enabled = theme.animations },
 })
+
+hl.animation({ leaf = "workspaces", enabled = false })
 
 local function shell_layer(name, namespace, blur)
   hl.layer_rule({

@@ -37,5 +37,23 @@ in
     colorscheme = "catppuccin-mocha";
     palette = p;
   };
-  appearance = { };
+  wallpapers = {
+    primary = ./czerwinski.jpg;
+    secondary = ./shapes.png;
+  };
+  appearance = {
+    rounding = 16;
+    gaps = 8;
+    bar.position = "top";
+    bar.margin = 8;
+    bar.thickness = 38;
+    blur = {
+      size = 7;
+      passes = 3;
+    };
+    surfaces = {
+      active.opacity = 0.97;
+      dock.opacity = 0.88;
+    };
+  };
 }

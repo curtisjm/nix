@@ -9,6 +9,10 @@ in
     background = "medium";
     inherit palette;
   };
+  wallpapers = {
+    primary = ./forest.jpg;
+    secondary = ./ferns.jpg;
+  };
   appearance = {
     rounding = 5;
     gaps = 4;
