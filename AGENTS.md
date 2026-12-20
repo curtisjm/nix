@@ -16,6 +16,16 @@ Keep private keys, credentials, and local account data outside this public repos
 4. Run `just check-host thinkpad` for a single system derivation. Substitute another host name as needed.
 5. For user changes, build the affected Home Manager package on its native platform.
 
+## Preview CI jobs
+
+Run `BASE=$(git merge-base origin/main HEAD) python3 scripts/ci.py` after committing your changes. It prints the recipe and build targets for this platform. CI compares the proposed merge with the base revision.
+
+All pull requests run the credential scan. Documentation alone skips builds. Code changes also run lint and fleet evaluation. For example, a Neovim keymap change runs the editor checks on Linux and macOS. A single host enrollment builds that host and tests secret editing.
+
+For shared editor, shell, theme and agent changes, CI builds the feature checks. Run the affected home build locally before activation. Full profile builds also run weekly.
+
+Shared policy changes, unrecognized paths, dependency updates, manual runs and the Wednesday schedule run the full suite. Keep the native target lists in `scripts/ci.py` current when adding checks.
+
 ## Build a user environment
 
 On Linux, replace `thinkpad` with `office-server` or `home-server` to check a server.

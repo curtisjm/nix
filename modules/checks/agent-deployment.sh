@@ -55,7 +55,7 @@ check_generation() {
 }
 
 check_instructions() {
-    local shared=$1 path
+    local shared=$1 path global_instruction
     shift
     for path in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .grok/AGENTS.md; do
         if (( $# )); then
@@ -68,11 +68,13 @@ check_instructions() {
     test ! -e "$HOME/.gemini/AGENTS.md"
     test ! -e "$HOME/.gemini/config/AGENTS.md"
     test ! -e "$HOME/.gemini/config/GEMINI.md"
-    grok inspect --json | jq -e --arg path "$HOME/.grok/AGENTS.md" '
-        [.projectInstructions[] | select(.scope == "global" and (.disabled | not)) | .path] == [$path]
-        and ([.mcpServers[] | select(.disabled | not) | .name] == ["linear"])
-        and ([.mcpServers[] | select(.disabled) | .name] | sort == ["asana", "vercel"])
-    '
+    global_instruction=$(grok inspect --json | jq -er '
+        select([.mcpServers[] | select(.disabled | not) | .name] == ["linear"])
+        | select([.mcpServers[] | select(.disabled) | .name] | sort == ["asana", "vercel"])
+        | [.projectInstructions[] | select(.scope == "global" and (.disabled | not)) | .path]
+        | select(length == 1) | .[0]
+    ')
+    test "$global_instruction" -ef "$HOME/.grok/AGENTS.md"
 }
 
 "$first/install" "$first" ""

@@ -2,6 +2,8 @@ name: Check fleet
 on:
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 4 * * 3'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -25,18 +27,25 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
           fetch-depth: 0
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/ci.py >> "$GITHUB_OUTPUT"
+      - if: runner.os == 'Linux' || steps.scope.outputs.targets != ''
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
         with:
           extra_nix_config: |
             extra-substituters = https://cache.numtide.com
             extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
-      - name: Check native agent settings
-        run: nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).mcp-policy"
-      - name: Evaluate host configurations
+      - name: Scan credentials and check the change
         if: runner.os == 'Linux'
-        run: |
-          nix develop --no-update-lock-file --command just check
-      - name: Build affected systems
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: bash scripts/build-affected
+          RECIPE: ${{ steps.scope.outputs.recipe }}
+        run: nix develop --no-update-lock-file --command just "$RECIPE"
+      - name: Build affected systems
+        if: steps.scope.outputs.targets != ''
+        env:
+          TARGETS: ${{ steps.scope.outputs.targets }}
+        run: |
+          read -ra targets <<< "$TARGETS"
+          nix build --no-link --no-update-lock-file --print-out-paths "${targets[@]}"
