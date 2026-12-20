@@ -34,6 +34,6 @@ The editor writes plaintext into a private temporary directory under `/dev/shm` 
 
 Leave the token out of the public rules until both laptops pass a disposable edit and recovery test. Confirm that the plugin can access the device, including PC/SC on Linux. Check for an unused PIV slot and review the [plugin’s hybrid storage guidance](https://github.com/str4d/age-plugin-yubikey#hybrid-key-storage). Use PIN policy `once` and touch policy `always`. Touch authorizes the PIV operation. The PIN protects the separately stored ML-KEM seed.
 
-Test rejection when touch is declined, successful editing, recipient updates and recovery with the separate key. Check that both systems still decrypt unattended with the token unplugged. The software test plugin in CI cannot confirm hardware behavior.
+Test rejection when touch is declined, successful editing, recipient updates and recovery with the separate key. Check that both systems still decrypt unattended with the token unplugged. The software test plugin cannot confirm hardware behavior.
 
 After verification, add the public hybrid recipient as `yubikey: &yubikey age1tagpq1…` alongside the other keys and append `*yubikey` after `*recovery` in every rule. Rewrap all seven files together. Keep the identity reference outside the repository.
