@@ -43,8 +43,6 @@ in
                 path = file.source;
               }) (lib.filterAttrs (name: _: builtins.match "(noctalia|hypr)/.*" name != null) home.xdg.configFile)
             );
-            greeterConfig =
-              cfg.systemd.tmpfiles.settings."10-noctalia-greeter"."/var/lib/noctalia-greeter/greeter.toml"."L+".argument;
             verifyTheme = ../features/desktop/noctalia/check-theme.py;
             catalog = home.xdg.dataFile."fleet/themes".source;
             account = home.home.homeDirectory;

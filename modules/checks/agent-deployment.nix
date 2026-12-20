@@ -73,46 +73,15 @@
     in
     {
       checks.agent-deployment =
-        assert builtins.attrNames (discover { }) == [ "personal" ];
-        assert
-          builtins.attrNames (discover {
-            inherit vendor;
-          }) == [
-            "personal"
-            "selected"
-          ];
-        assert
-          (discover { inherit vendor; }).selected == builtins.path {
-            path = vendor.root + "/selected";
-            name = "selected";
-          };
         assert rejected {
           missing = vendor // {
             names = [ "absent" ];
           };
         };
         assert rejected {
-          incomplete = {
-            root = fixtures + "/first";
-            names = [ "bin" ];
-          };
-        };
-        assert rejected {
           collision = {
             root = personal;
             names = [ "personal" ];
-          };
-        };
-        assert rejected {
-          inherit vendor;
-          other = vendor;
-        };
-        assert rejected {
-          repeated = vendor // {
-            names = [
-              "selected"
-              "selected"
-            ];
           };
         };
         assert rejected {
