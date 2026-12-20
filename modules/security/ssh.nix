@@ -76,7 +76,20 @@ in
       ssh = config.services.openssh;
     in
     {
-      imports = [ common ];
+      imports = [
+        common
+        ({ config, ... }: {
+          config = lib.mkIf (config.networking.hostName == "thinkpad") {
+            assertions = [
+              {
+                assertion = keys.office-server == null;
+                message = "Remove the ThinkPad-only cm-server enrollment when enrolling office-server.";
+              }
+            ];
+            fleet.ssh.publicKeys.office-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB4+3vMclkVKrRKQY4bq3XS+V22MONDSbz5QQQI+zjv/";
+          };
+        })
+      ];
       environment.persistence."/persist".directories = [
         {
           directory = "/var/lib/tailscale";

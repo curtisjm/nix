@@ -2,6 +2,8 @@
 
 Each enrolled machine can open a shell, copy files and forward TCP ports as `curtis` on the other three. Agents have the same access. A work integration omitted on the home server may still be reachable through a shell on the office server.
 
+Only the ThinkPad accepts the current `cm-server` key. Processes running as `curtis` there, including T3 agents, can connect with `ssh curtis@thinkpad-1` while the laptop is online. When enrolling the replacement `office-server`, remove the ThinkPad-only block in the SSH module in the same change.
+
 ## Enroll a device
 
 Keep console access during enrollment. On each device, generate a distinct Ed25519 client key at `~/.ssh/id_ed25519` if one does not already exist. Keep the private key on that device. Verify the public fingerprint locally and put only the key type and public value in the matching slot in [the SSH module](../modules/security/ssh.nix). Each host excludes its own key. Until a peer has enrolled, the fleet SSH service stays off.
