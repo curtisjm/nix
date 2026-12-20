@@ -6,7 +6,6 @@
       "obsidian"
       "slack"
       "spotify"
-      "zoom"
     ];
 
     programs.thunar.enable = true;
@@ -25,7 +24,6 @@
         cloudflared
 
         slack
-        zoom-us
         vesktop
         obsidian
         zathura
