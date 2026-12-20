@@ -1,12 +1,20 @@
 {
   flake.modules.homeManager.hyprland =
     {
+      config,
       pkgs,
       lib,
       ...
     }:
     {
-      wayland.windowManager.hyprland.extraLuaFiles.fleet = builtins.readFile ./fleet.lua;
+      wayland.windowManager.hyprland.extraLuaFiles.fleet =
+        let
+          catalog = config.xdg.dataFile."fleet/themes".source;
+          default = config.fleet.theme.default;
+        in
+        lib.replaceStrings [ "@defaultTheme@" ] [ "${catalog}/${default}/false/primary/hyprland.lua" ] (
+          builtins.readFile ./fleet.lua
+        );
       fleet.theme.apps.hyprland = {
         events = [
           "select"
@@ -47,8 +55,13 @@
           };
         reload = ''
           if [ -z "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-            echo "hyprland: next launch" >&2
-            exit 0
+            # Home Manager activation can run outside the graphical session.
+            instance=$(${pkgs.hyprland}/bin/hyprctl instances -j | ${pkgs.jq}/bin/jq -r 'if length == 1 then .[0].instance else empty end')
+            if [ -z "$instance" ]; then
+              echo "hyprland: next launch" >&2
+              exit 0
+            fi
+            export HYPRLAND_INSTANCE_SIGNATURE="$instance"
           fi
           ${pkgs.hyprland}/bin/hyprctl reload
         '';

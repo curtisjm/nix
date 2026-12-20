@@ -115,6 +115,10 @@
               capsule_radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.bar.opacity}
               compositor_blur = ${lib.boolToString surfaces.bar.blur}
+              [widget.network]
+              show_label = ${
+                lib.boolToString (appearance.bar.position != "right" && appearance.bar.position != "left")
+              }
               [dock]
               radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.dock.opacity}

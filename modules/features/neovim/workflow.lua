@@ -83,9 +83,12 @@ local function check()
   local state = vim.env.HOME .. "/.local/state/fleet/current"
   fn.mkdir(state, "p")
   for _, scheme in ipairs({ "tokyonight-moon", "catppuccin-mocha" }) do
-    write(state .. "/neovim.json", vim.json.encode({ colorscheme = scheme }))
+    write(state .. "/neovim.json", vim.json.encode({ colorscheme = scheme, transparent = true }))
     vim.cmd.FleetTheme()
     assert(vim.g.colors_name == scheme)
+    for _, name in ipairs({ "Normal", "SignColumn", "SnacksPickerList" }) do
+      assert(not api.nvim_get_hl(0, { name = name, link = false }).bg, name .. " is opaque")
+    end
     assert(api.nvim_get_hl(0, { name = "DiffAdd", link = false }).bg)
     assert(vim.bo[buf].modified and api.nvim_buf_get_lines(buf, 0, 1, false)[1] == "unsaved")
     assert(not tree.closed)

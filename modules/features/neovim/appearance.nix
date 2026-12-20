@@ -52,7 +52,7 @@
               continue
             fi
             ${pkgs.neovim-unwrapped}/bin/nvim --headless --server "$(${pkgs.coreutils}/bin/readlink "$server")" \
-              --remote-expr "execute('FleetTheme')" || failed=1
+              --remote-expr "execute('luafile ${./appearance.lua}')" || failed=1
           done
           exit "$failed"
         '';
