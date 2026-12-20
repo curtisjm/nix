@@ -27,6 +27,23 @@ in
       --radius-2xl: var(--radius);
       --radius-3xl: var(--radius);
     }
+    ${
+      if appearance.rounding == 0 then
+        ''
+          *, *::before, *::after { border-radius: 0 !important; }
+        ''
+      else
+        ''
+          :is(button, [role="button"], [data-slot="input"], [data-slot="select-trigger"],
+              [data-slot="composer-host"], [data-user-message-bubble], [data-thread-item]) {
+            border-radius: var(--radius);
+          }
+          :is(button, [role="button"], [data-slot="composer-host"])::before,
+          :is(button, [role="button"], [data-slot="composer-host"])::after {
+            border-radius: inherit;
+          }
+        ''
+    }
     ::selection { background: ${selection}; color: ${fg}; }
   '';
   colors = {

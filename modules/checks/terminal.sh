@@ -102,12 +102,14 @@ fleet-theme toggle
 wait_for_both_window_backgrounds 222436
 colors 82aaff '130;170;255' '197;59;83'
 fleet-theme select nord
-tmux new-window -t retained -n editor "nvim -i NONE -c 'call writefile([], \"editor-ready\")'"
+tmux new-window -t retained -n editor "nvim -i NONE --listen $XDG_RUNTIME_DIR/theme-test -c 'call writefile([], \"editor-ready\")'"
 for i in {1..100}; do test -f editor-ready && break; sleep .05; done
 test -f editor-ready
 wait_for_both_window_backgrounds 2e3440
 fleet-theme toggle
 wait_for_both_window_backgrounds transparent
+nvim --headless --server "$XDG_RUNTIME_DIR/theme-test" --remote-expr \
+  "empty(filter(['Normal', 'SignColumn', 'LineNr', 'WinSeparator'], {_,g -> has_key(nvim_get_hl(0, {'name':g,'link':v:false}), 'bg')}))" 2>&1 | grep -Fx 1
 tmux kill-window -t retained:editor
 test "$attached" = "$(client)"
 echo "Retained $attached"

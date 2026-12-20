@@ -10,7 +10,7 @@ let
     blur = { };
     bar = {
       position = "right";
-      margin = 0;
+      margin = 4;
       thickness = 34;
     };
     animations = true;

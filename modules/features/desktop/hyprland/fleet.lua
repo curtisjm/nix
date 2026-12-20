@@ -1,5 +1,14 @@
 local state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
-local theme = dofile(state .. "/fleet/current/hyprland.lua")
+local path = state .. "/fleet/current/hyprland.lua"
+local file, err, errno = io.open(path)
+-- Home Manager can replace the catalog before fleet-theme restores the selection.
+if errno == 2 then
+  path = "@defaultTheme@"
+  file, err = io.open(path)
+end
+local source = assert(file, err):read("*a")
+file:close()
+local theme = assert(load(source, "@" .. path, "t"))()
 
 hl.config({
   general = {

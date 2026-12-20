@@ -41,9 +41,20 @@ local function apply()
     vim.api.nvim_set_hl(0, "Normal", theme.normal)
   end
   if theme.transparent then
-    local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
-    normal.bg = nil
-    vim.api.nvim_set_hl(0, "Normal", normal)
+    for _, name in ipairs({
+      "Normal", "NormalNC", "SignColumn", "FoldColumn", "LineNr",
+      "EndOfBuffer", "WinSeparator",
+    }) do
+      local hl = vim.api.nvim_get_hl(0, { name = name, link = false, create = false })
+      if hl.bg then
+        hl.bg = nil
+        vim.api.nvim_set_hl(0, name, hl)
+      end
+    end
+    -- Snacks initializes on first use and otherwise inherits the floating window background.
+    for _, name in ipairs({ "SnacksNormal", "SnacksNormalNC", "SnacksPicker", "SnacksPickerList" }) do
+      vim.api.nvim_set_hl(0, name, { link = "Normal" })
+    end
   end
   -- Some plugins leave the previous scheme's terminal colors in place.
   for i, color in ipairs(theme.ansi or {}) do
@@ -59,7 +70,12 @@ local function load_theme()
   end
 end
 
-vim.api.nvim_create_user_command("FleetTheme", load_theme, {})
+local reloading = vim.fn.exists(":FleetTheme") == 2
+vim.api.nvim_create_user_command("FleetTheme", load_theme, { force = true })
+if reloading then
+  load_theme()
+  return
+end
 local ok, err = pcall(load_theme)
 if not ok then vim.notify("Could not load fleet theme: " .. tostring(err), vim.log.levels.WARN) end
 
