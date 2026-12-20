@@ -19,7 +19,6 @@ in
       "personal"
     ];
     networking.hostName = "thinkpad";
-    fleet.ssh.publicKeys.office-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB4+3vMclkVKrRKQY4bq3XS+V22MONDSbz5QQQI+zjv/";
     imports = [
       inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-13th-gen
       nixos.laptop-power
