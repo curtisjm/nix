@@ -2,7 +2,6 @@
   perSystem = { pkgs, ... }: {
     devShells.default = pkgs.mkShellNoCC {
       packages = with pkgs; [
-        actionlint
         age
         deadnix
         gitleaks

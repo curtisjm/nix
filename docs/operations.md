@@ -4,9 +4,9 @@ Use this procedure only after installation and enrollment. Keep the fleet checko
 
 ## Check the revision
 
-Run `nix develop`, then `just check`. To check one host during an edit, run `just check-host office-server` with the relevant hostname. This prints a derivation path. It does not build the system or contact the machine.
+In `nix develop`, run `just check-host office-server` with the relevant hostname to evaluate one system. This prints a derivation path without building the system or contacting the machine. See [local checks](../AGENTS.md#choose-local-checks) for other options.
 
-The [update workflow](../.github/workflows/update.yml) runs on Sundays and accepts a space-separated list of input names on a manual run. It proposes lockfile changes for review. Check the workflow summary for skipped builds before merging. Homebrew upgrades run separately.
+To update dependencies manually, run `just update` for all inputs or `nix flake update nixpkgs` for a single input. Review `git diff -- flake.lock` before committing. Homebrew upgrades run separately.
 
 ## Rebuild this machine
 

@@ -1,25 +1,17 @@
 default:
     @just --list
 
-check-scan:
+check:
     python3 scripts/scan-credentials.py ci
-
-check-fast: check-scan
-    python3 -B scripts/test-ci.py
     nix flake check --all-systems --no-build --no-update-lock-file
     nix eval --raw .#darwinConfigurations.mbp.system.drvPath >/dev/null
     git ls-files -z '*.nix' | xargs -0 nixfmt --check
     statix check modules
     statix check flake.nix
     deadnix --fail flake.nix modules
-    actionlint
-
-check-ci: check-fast
     python3 scripts/test-scan-credentials.py
     if [ "$(uname -s)" = Linux ]; then python3 scripts/test-provision.py; fi
     bash scripts/test-deploy
-
-check: check-ci
     nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-deployment"
     nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-helpers"
     if [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = x86_64-linux ]; then nix build --no-link --no-update-lock-file .#checks.x86_64-linux.roborev; fi
