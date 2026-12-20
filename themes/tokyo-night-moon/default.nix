@@ -31,7 +31,25 @@ in
       };
     };
   };
-  appearance = { };
+  wallpapers = {
+    primary = ./sunset.png;
+    secondary = ./moon.png;
+  };
+  appearance = {
+    rounding = 0;
+    gaps = 4;
+    animations = false;
+    blur = {
+      size = 12;
+      passes = 3;
+    };
+    surfaces = {
+      active.opacity = 0.88;
+      inactive.opacity = 0.80;
+      bar.opacity = 0.86;
+      dock.opacity = 0.86;
+    };
+  };
   roles = with p; {
     inherit bg fg;
     accent = blue;

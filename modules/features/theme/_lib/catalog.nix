@@ -23,8 +23,9 @@ let
           entry =
             wallpaper: image:
             let
+              filename = "wallpaper.${lib.last (lib.splitString "." (baseNameOf image))}";
               selected = theme // {
-                inherit surfaces wallpaper;
+                inherit surfaces wallpaper filename;
               };
               dir = "${id}/${lib.boolToString transparency}/${wallpaper}";
               fragments = lib.concatMapAttrs (_: app: app.render selected) apps;
@@ -33,7 +34,7 @@ let
               name: contents: lib.nameValuePair "${dir}/${name}" (pkgs.writeText name contents)
             ) fragments
             // {
-              "${dir}/wallpaper.png" = image;
+              "${dir}/${filename}" = image;
             };
         in
         lib.concatMapAttrs entry theme.wallpapers;

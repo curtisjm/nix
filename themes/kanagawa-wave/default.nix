@@ -37,5 +37,24 @@ in
     colorscheme = "kanagawa-wave";
     palette = p;
   };
-  appearance = { };
+  wallpapers = {
+    primary = ./wave.jpg;
+    secondary = ./snow.png;
+  };
+  appearance = {
+    rounding = 8;
+    gaps = 7;
+    borderSize = 1;
+    bar.margin = 6;
+    bar.thickness = 36;
+    blur = {
+      size = 6;
+      passes = 2;
+    };
+    surfaces = {
+      ghostty.opacity = 0.94;
+      bar.opacity = 0.90;
+      dock.opacity = 0.90;
+    };
+  };
 }

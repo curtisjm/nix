@@ -8,25 +8,8 @@
       in
       {
         fleet.theme.apps.t3 = {
-          render = { roles, ... }: {
-            "fleet.json" = builtins.toJSON {
-              name = "Fleet";
-              appearance = "dark";
-              canvas = roles.bg;
-              inherit (roles) accent;
-              colors = {
-                inherit (roles) error;
-                text = roles.fg;
-                messageForeground = roles.fg;
-                codeForeground = roles.fg;
-                sidebar = roles.bg;
-                sidebarForeground = roles.fg;
-                sidebarRowSelected = roles.raised;
-                terminalBackground = roles.bg;
-                terminalForeground = roles.fg;
-                terminalSelection = roles.selection;
-              };
-            };
+          render = theme: {
+            "fleet.json" = builtins.toJSON (import ./_t3-theme.nix pkgs.lib theme);
           };
           reload = ''
             export PATH=${pkgs.coreutils}/bin

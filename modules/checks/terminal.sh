@@ -101,5 +101,13 @@ fleet-theme select tokyo-night-moon
 fleet-theme toggle
 wait_for_both_window_backgrounds 222436
 colors 82aaff '130;170;255' '197;59;83'
+fleet-theme select nord
+tmux new-window -t retained -n editor "nvim -i NONE -c 'call writefile([], \"editor-ready\")'"
+for i in {1..100}; do test -f editor-ready && break; sleep .05; done
+test -f editor-ready
+wait_for_both_window_backgrounds 2e3440
+fleet-theme toggle
+wait_for_both_window_backgrounds transparent
+tmux kill-window -t retained:editor
 test "$attached" = "$(client)"
 echo "Retained $attached"

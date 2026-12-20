@@ -9,6 +9,8 @@ fleet-theme status
 
 The selection survives login and system upgrades. Each machine remembers its own choice. Switching to a different theme selects its first wallpaper. Use `fleet-theme cycle` to advance to the next image and `fleet-theme toggle` to turn transparency off or restore the theme’s opacity and blur settings.
 
+On the ThinkPad, Ayu Dark, Catppuccin Mocha and One Dark put the bar at the top. Gruvbox Dark puts it at the bottom. The other themes keep it on the right. Workspace switches are instant in every theme.
+
 Neovim applies the native colorscheme to running editors. T3 Code Desktop on the ThinkPad adopts **Fleet** once. If you choose another theme, press **Ctrl+Alt+A** and select **Fleet** to follow the system again. On the Mac, select **Fleet** manually. The desktop follows the local machine’s palette even when you work on a remote project.
 
 ## Recover from a failed reload

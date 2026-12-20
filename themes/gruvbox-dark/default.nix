@@ -37,5 +37,27 @@ in
     colorscheme = "gruvbox";
     palette_overrides = p;
   };
-  appearance = { };
+  wallpapers = {
+    primary = ./streets.jpg;
+    secondary = ./valley.png;
+  };
+  appearance = {
+    rounding = 4;
+    gaps = 5;
+    borderSize = 3;
+    animations = false;
+    bar.position = "bottom";
+    bar.thickness = 36;
+    blur = {
+      size = 3;
+      passes = 2;
+    };
+    surfaces = {
+      active.opacity = 0.99;
+      inactive.opacity = 0.96;
+      ghostty.opacity = 0.96;
+      bar.opacity = 0.97;
+      dock.opacity = 0.97;
+    };
+  };
 }

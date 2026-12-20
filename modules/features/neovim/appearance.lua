@@ -40,6 +40,11 @@ local function apply()
   if theme.colorscheme == "nord" then
     vim.api.nvim_set_hl(0, "Normal", theme.normal)
   end
+  if theme.transparent then
+    local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+    normal.bg = nil
+    vim.api.nvim_set_hl(0, "Normal", normal)
+  end
   -- Some plugins leave the previous scheme's terminal colors in place.
   for i, color in ipairs(theme.ansi or {}) do
     vim.g["terminal_color_" .. (i - 1)] = color
