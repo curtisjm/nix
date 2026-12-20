@@ -7,6 +7,7 @@
       ...
     }:
     let
+      buttonLayout = ":";
       icons = {
         name = "Adwaita";
         package = pkgs.adwaita-icon-theme;
@@ -32,10 +33,15 @@
       themeName = id: "fleet-${id}-dark";
     in
     {
+      dconf.settings."org/gnome/desktop/wm/preferences".button-layout = buttonLayout;
       gtk = {
         enable = true;
         iconTheme = icons;
-        gtk4.extraConfig.gtk-interface-color-scheme = "dark";
+        gtk3.extraConfig.gtk-decoration-layout = buttonLayout;
+        gtk4.extraConfig = {
+          gtk-decoration-layout = buttonLayout;
+          gtk-interface-color-scheme = "dark";
+        };
         gtk4.extraCss = ''
           @import url("file://${config.xdg.stateHome}/fleet/current/gtk4.css");
         '';
