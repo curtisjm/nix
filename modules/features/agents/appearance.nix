@@ -46,7 +46,6 @@
       fleet.theme.apps = {
         codex = {
           render = theme: { "fleet.tmTheme" = (syntax theme).textmate; };
-          reload = ''echo "codex: syntax and diffs on next launch" >&2'';
         };
         claude-code = {
           render =
@@ -94,7 +93,6 @@
                 };
               };
             };
-          reload = ''echo "claude-code: next launch" >&2'';
         };
         grok = {
           render = theme: {
@@ -106,7 +104,6 @@
               }
               .${theme.name} or "terminal";
           };
-          reload = ''echo "grok: next launch, minimal mode follows terminal colors" >&2'';
         };
       };
     };

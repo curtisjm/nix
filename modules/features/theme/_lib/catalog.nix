@@ -51,7 +51,7 @@ let
       set -eu
       ${app.reload}
     '';
-  }) apps;
+  }) (lib.filterAttrs (_: app: app.reload != "") apps);
 in
 assert themes ? ${default};
 pkgs.linkFarm "theme-catalog" (

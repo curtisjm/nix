@@ -1,7 +1,7 @@
 {
   root,
   upstreams,
-  llm-agents ? null,
+  bin,
 }:
 {
   config,
@@ -20,14 +20,6 @@ let
       "evals"
     ]
   );
-  plannotator = llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator;
-  bin =
-    if llm-agents == null then
-      shared.bin
-    else
-      pkgs.callPackage ./_helpers.nix {
-        src = shared.bin;
-      };
   tree = pkgs.linkFarm "agent-resources" (
     shared
     // {
@@ -45,8 +37,7 @@ in
   home = {
     packages = [
       (pkgs.linkFarm "agent-helpers" { inherit bin; })
-    ]
-    ++ lib.optional (llm-agents != null) plannotator;
+    ];
     file = {
       ".local/share/agents".source = tree;
     }
