@@ -8,6 +8,12 @@
 | [Office server](../modules/hosts/office-server/_hardware/disko.nix) | Size-limited tmpfs | A new UEFI Proxmox guest uses separate ext4 partitions. Leave the existing guest intact. |
 | [Home server](../modules/hosts/home-server/_hardware/disko.nix) | Size-limited tmpfs | One 500 GB WD Blue SN550 holds the UEFI boot partition and seven ext4 filesystems. |
 
+## ThinkPad
+
+The X1 Carbon Gen 13 has one 953.9 GiB Samsung NVMe drive. The EFI partition uses 1 GiB. Inside LUKS2, 64 GiB goes to disk swap and 64 GiB to scratch. The Btrfs volumes share the remaining 824.9 GiB before overhead.
+
+The swap budget allows for the previous 31 GiB swap file plus a future memory image on this 32 GiB laptop. Hibernation stays disabled. The scratch allocation is an initial estimate. Check usage during concurrent builds.
+
 ## Home server
 
 The 4 GiB root limit applies to memory. On the 465.8 GiB SSD, the EFI partition takes 1 GiB. The Nix store and build directory share 128 GiB. Docker and other persistent system data share 80 GiB. Logs use 8 GiB.

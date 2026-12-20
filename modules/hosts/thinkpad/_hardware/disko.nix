@@ -1,7 +1,7 @@
 let
   sizes = {
-    scratch = null;
-    swap = null;
+    scratch = 64;
+    swap = 64;
   };
   volume = mountpoint: {
     inherit mountpoint;
@@ -12,7 +12,7 @@ in
   disko.devices =
     import ../../../features/storage/_lib/disk.nix {
       host = "thinkpad";
-      byId = null;
+      byId = "/dev/disk/by-id/nvme-eui.002538c551b06f71";
       inherit sizes;
       partitions.encrypted = {
         size = "100%";
