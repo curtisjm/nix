@@ -22,6 +22,7 @@
       "bindings.workspaces" = builtins.readFile ./bindings/workspaces.lua;
     };
     settings.config = {
+      animations.enabled = true;
       general = {
         gaps_out = 10;
         resize_on_border = true;

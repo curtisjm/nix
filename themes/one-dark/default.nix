@@ -45,7 +45,6 @@ in
     rounding = 6;
     gaps = 4;
     borderSize = 1;
-    bar.position = "top";
     bar.thickness = 32;
     blur = {
       size = 4;
