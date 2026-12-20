@@ -4,6 +4,38 @@
     { lib, pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) system;
+      initialPreferences = pkgs.writeText "helium-initial-preferences.json" (
+        builtins.toJSON {
+          default_search_provider_data.template_url_data = {
+            short_name = "Google";
+            keyword = "google.com";
+            url = "https://www.google.com/search?q={searchTerms}";
+            prepopulate_id = 1;
+          };
+          session.restore_on_startup = 5; # New Tab page
+          extensions.theme.system_theme = 1; # GTK
+          helium.browser = {
+            layout = 2; # Vertical tabs
+            vertical_right_aligned = false;
+            zen_mode = true; # Frameless mode
+          };
+        }
+      );
+
+      helium = inputs.browser-helium.packages.${system}.default.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          ln -s ${initialPreferences} "$out/opt/helium/initial_preferences"
+        '';
+      });
+
+      # Helium replaces this marker with its extension proxy after services consent.
+      extension = id: {
+        name = "net.imput.helium/External Extensions/${id}.json";
+        value.text = builtins.toJSON {
+          external_update_url = "https://update-url-to-be-replaced.qjz9zk";
+        };
+      };
+
       icon =
         name: hash:
         pkgs.fetchurl {
@@ -21,8 +53,13 @@
     in
     {
       home.packages = [
-        inputs.browser-helium.packages.${system}.default
+        helium
         inputs.browser-zen.packages.${system}.beta
+      ];
+
+      xdg.configFile = builtins.listToAttrs [
+        (extension "ghmbeldphafepmbegfdlkpapadhbakde") # Proton Pass
+        (extension "aeblfdkhhhdcdjpifhhbdiojplfjncoa") # 1Password
       ];
 
       xdg.mimeApps = {
