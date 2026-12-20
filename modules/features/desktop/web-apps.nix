@@ -17,6 +17,7 @@
           helium.browser = {
             layout = 2; # Vertical tabs
             vertical_right_aligned = false;
+            rounded_frame = false;
             zen_mode = true; # Frameless mode
           };
         }
