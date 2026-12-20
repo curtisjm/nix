@@ -7,7 +7,7 @@
       scroll_factor = 0.8;
       touchpad = {
         natural_scroll = true;
-        scroll_factor = 0.65;
+        scroll_factor = 0.5;
         clickfinger_behavior = true;
       };
     };
