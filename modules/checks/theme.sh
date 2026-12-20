@@ -14,12 +14,16 @@ status() {
 }
 published_colors() {
   test -f "$published" && test ! -L "$published" || exit 1
-  jq -e ".name==\"Fleet\" and .canvas==\"#$1\" and .accent==\"#$2\"" "$published"
+  jq -e --arg bg "#$1" --arg accent "#$2" --arg fg "#$3" '
+    .name == "Fleet" and .canvas == $bg and .accent == $accent and
+    .colors.sidebar == $bg and .colors.terminalBackground == $bg and
+    ([.colors | .text, .messageForeground, .codeForeground, .sidebarForeground, .terminalForeground] | all(. == $fg))
+  ' "$published"
 }
 install_catalog "$catalog"
 test "$(fleet-theme list | wc -l)" -eq 10
 status tokyo-night-moon true orbit
-published_colors 222436 82aaff
+published_colors 222436 82aaff c8d3f5
 sock=$XDG_RUNTIME_DIR/editor
 nvim --headless --listen "$sock" -i NONE -c "call setline(1, 'unsaved')" -c "call writefile([], 'ready')" &
 pid=$!
@@ -71,7 +75,7 @@ editor onedark "282c34 aaffcc 31392b 61afef e86671"
 install_catalog "$catalog"
 fleet-theme select everforest
 status everforest false orbit
-published_colors 2d353b a7c080
+published_colors 2d353b a7c080 d3c6aa
 editor everforest "2d353b d3c6aa 425047 a7c080 e67e80"
 cp "$current/wallpaper.png" first.png
 fleet-theme cycle
@@ -105,4 +109,4 @@ test "$result" = 3
 grep -F 't3: reload failed' failure
 status everforest true orbit
 fleet-theme restore
-published_colors 2d353b a7c080
+published_colors 2d353b a7c080 d3c6aa
