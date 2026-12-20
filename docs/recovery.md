@@ -40,3 +40,15 @@ On the ThinkPad, test cold boot and independent passphrase recovery. Check `boot
 Confirm the Noctalia bar appears on the edge set by the [active theme](themes.md). In that session, try filtered launcher search with Ctrl+N and Ctrl+P, recall a clipboard item and confirm one notification per event. Confirm `hyprctl binds` lists “Increase width” and “Lock screen”. Then resize with Super+Ctrl+L and lock with Super+Ctrl+Shift+L. Check workspace numbering on both displays, undock, recover every window and reconnect. Check Helium and Zen separately. Reopen the Linear and Notion windows and verify session retention.
 
 On the MacBook, use the [first-login checks](macbook.md#check-the-first-login) and verify Ghostty rendering and clipboard behavior. Confirm you can reconnect over the tailnet after sleep.
+
+### Set up Helium on the ThinkPad
+
+1. Open `helium://settings/privacy/services`. Review the service choices. Enable **Allow connecting to Helium services** and **Proxy extension downloads and updates**. Keep it on for updates.
+2. After you save your work, quit Helium, including the Linear and Notion windows. Reopen Helium.
+3. Check `helium://extensions` for Proton Pass, 1Password and the bundled uBlock Origin.
+
+Helium reads the packaged defaults only on first run. To match them in an existing profile, open **Settings**.
+
+- Under **Appearance and behavior**, select **Vertical**. Leave **Show vertical tabs on right side** off. Enable **Frameless mode** and select **Use GTK** for [system colors](toolkit.md).
+- Under **Search engine**, select **Google**.
+- Under **On startup**, select **Open the New Tab page**.
