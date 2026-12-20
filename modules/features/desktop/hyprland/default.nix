@@ -28,6 +28,7 @@
       };
       dwindle.preserve_split = true;
       misc.disable_hyprland_logo = true;
+      render.cm_auto_hdr = 0;
     };
   };
 }
