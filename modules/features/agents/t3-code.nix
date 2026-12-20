@@ -1,6 +1,17 @@
 { inputs, ... }:
+let
+  desktop.home-manager.users.curtis.programs.t3code.clientSettings = {
+    sidebarProjectGroupingMode = "repository_path";
+    notificationMode = "notifications";
+    inAppNotificationsEnabled = true;
+    diffIgnoreWhitespace = false;
+  };
+in
 {
   flake.modules = {
+    nixos.workstation = desktop;
+    darwin.workstation = desktop;
+
     homeManager.agents =
       { pkgs, ... }:
       let
@@ -27,8 +38,14 @@
         programs.t3code = {
           enable = true;
           package = agents.t3code;
-          mutableUserSettings = false;
-          userSettings.enableProviderUpdateChecks = false;
+          userSettings = {
+            enableProviderUpdateChecks = false;
+            defaultThreadEnvMode = "local";
+            defaultAutoPull = false;
+            pullRequestMergeMethod = "squash";
+            sidebarAutoSettleAfterDays = null;
+            sidebarAutoSettleOnMerge = false;
+          };
         };
       };
 
