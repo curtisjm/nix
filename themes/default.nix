@@ -9,11 +9,9 @@ let
     borderSize = 2;
     blur = { };
     bar = {
-      position = "right";
       margin = 4;
       thickness = 34;
     };
-    animations = true;
     surfaces = {
       active.opacity = 0.98;
       inactive.opacity = 0.94;

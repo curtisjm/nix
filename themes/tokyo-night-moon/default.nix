@@ -38,7 +38,6 @@ in
   appearance = {
     rounding = 0;
     gaps = 4;
-    animations = false;
     blur = {
       size = 12;
       passes = 3;

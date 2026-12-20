@@ -16,7 +16,6 @@ in
   appearance = {
     rounding = 5;
     gaps = 4;
-    animations = false;
     surfaces = {
       ghostty.opacity = 0.96;
       bar = {

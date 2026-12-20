@@ -45,7 +45,6 @@ in
     rounding = 0;
     gaps = 4;
     borderSize = 1;
-    animations = false;
     blur = {
       size = 10;
       passes = 3;

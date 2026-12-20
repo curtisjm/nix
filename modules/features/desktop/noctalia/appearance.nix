@@ -100,13 +100,10 @@
               [shell]
               font_family = "${appearance.font}"
               corner_radius_scale = ${toString (appearance.rounding / 10.0)}
-              [shell.animation]
-              enabled = ${lib.boolToString appearance.animations}
               [shell.panel]
               transparency_mode = "${surfaces.panel.mode}"
               border_width = ${toString appearance.borderSize}
               [bar.main]
-              position = "${appearance.bar.position}"
               margin_ends = ${toString appearance.bar.margin}
               margin_edge = ${toString appearance.bar.margin}
               thickness = ${toString appearance.bar.thickness}
@@ -115,10 +112,6 @@
               capsule_radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.bar.opacity}
               compositor_blur = ${lib.boolToString surfaces.bar.blur}
-              [widget.network]
-              show_label = ${
-                lib.boolToString (appearance.bar.position != "right" && appearance.bar.position != "left")
-              }
               [dock]
               radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.dock.opacity}

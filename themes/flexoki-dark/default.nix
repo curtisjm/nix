@@ -45,7 +45,6 @@ in
     rounding = 2;
     gaps = 5;
     borderSize = 1;
-    animations = false;
     bar.thickness = 32;
     surfaces = {
       active.opacity = 1.00;

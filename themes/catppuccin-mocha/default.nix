@@ -44,7 +44,6 @@ in
   appearance = {
     rounding = 16;
     gaps = 8;
-    bar.position = "top";
     bar.margin = 8;
     bar.thickness = 38;
     blur = {

@@ -23,7 +23,6 @@ hl.config({
     fullscreen_opacity = theme.fullscreen.opacity,
     blur = theme.blur,
   },
-  animations = { enabled = theme.animations },
 })
 
 hl.animation({ leaf = "workspaces", enabled = false })

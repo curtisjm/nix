@@ -34,7 +34,6 @@
                 inherit (appearance)
                   gaps
                   rounding
-                  animations
                   borderSize
                   ;
                 blur = appearance.blur // {
