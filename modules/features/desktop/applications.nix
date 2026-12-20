@@ -16,10 +16,13 @@
   flake.modules.homeManager.desktop-applications =
     { pkgs, ... }:
     {
+      programs.t3code.userSettings.defaultTheme = "fleet";
+
       home.packages = with pkgs; [
         code-cursor
         zed-editor
         inputs.llm-agents.packages.${stdenv.hostPlatform.system}.t3code-desktop
+        cloudflared
 
         slack
         zoom-us

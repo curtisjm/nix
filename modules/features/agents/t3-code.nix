@@ -16,6 +16,14 @@
               inherit (roles) accent;
               colors = {
                 inherit (roles) error;
+                text = roles.fg;
+                messageForeground = roles.fg;
+                codeForeground = roles.fg;
+                sidebar = roles.bg;
+                sidebarForeground = roles.fg;
+                sidebarRowSelected = roles.raised;
+                terminalBackground = roles.bg;
+                terminalForeground = roles.fg;
                 terminalSelection = roles.selection;
               };
             };
