@@ -1,11 +1,11 @@
 set -euo pipefail
 export HOME="$TMPDIR/home" XDG_RUNTIME_DIR="$TMPDIR/runtime" SHELL="$BASH"
-export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state"
 mkdir -m 700 "$HOME" "$XDG_RUNTIME_DIR"
 mkdir -p "$HOME/.local/state/fleet" "$HOME/.local/share/fleet"
 ln -s "$catalog" "$HOME/.local/share/fleet/themes"
 cp -rL --no-preserve=mode "$configFiles" "$XDG_CONFIG_HOME"
-sed -i "s|$account|$HOME|g" "$XDG_CONFIG_HOME"/{hypr/fleet.lua,noctalia/fleet.toml}
+sed -i "s|$account|$HOME|g" "$XDG_CONFIG_HOME/noctalia/fleet.toml"
 noctalia --version
 for entry in "$catalog"/*; do
   [[ -d $entry ]] || continue
