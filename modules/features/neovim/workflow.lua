@@ -26,6 +26,17 @@ local function check()
   write("../Cargo.toml", "[package]")
   write("../rust-toolchain.toml", "[toolchain]")
   vim.cmd.edit("main.rs")
+  local original = api.nvim_get_current_win()
+  for _, pair in ipairs({ { "vsplit", "h", "l" }, { "split", "k", "j" } }) do
+    vim.cmd("belowright " .. pair[1])
+    local second = api.nvim_get_current_win()
+    keys("<C-" .. pair[2] .. ">")
+    assert(api.nvim_get_current_win() == original, "split navigation: " .. pair[2])
+    keys("<C-" .. pair[3] .. ">")
+    assert(api.nvim_get_current_win() == second, "split navigation: " .. pair[3])
+    vim.cmd.close()
+  end
+
   local rust = "fn   main( ){ }"
   assert(save(rust) == rust, "unconfigured save changed Rust")
   keys(" cf")

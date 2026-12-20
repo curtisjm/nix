@@ -5,6 +5,11 @@
         vim.keymap.set(mode or "n", keys, action, { silent = true, desc = desc })
       end
 
+      map("<C-h>", "<C-w>h", "Focus left split")
+      map("<C-j>", "<C-w>j", "Focus lower split")
+      map("<C-k>", "<C-w>k", "Focus upper split")
+      map("<C-l>", "<C-w>l", "Focus right split")
+
       local function root()
         return vim.fs.root(0, ".git") or vim.fs.root(vim.fn.getcwd(), ".git") or vim.fn.getcwd()
       end

@@ -6,6 +6,7 @@ Press Space in normal mode to see the available shortcuts. The project root is t
 
 | Keys | Action |
 | --- | --- |
+| Ctrl+H, Ctrl+J, Ctrl+K, Ctrl+L | Focus the split to the left, below, above or to the right in normal mode. |
 | Space e or Space E | Toggle the file tree at the project root or working directory. |
 | Space fe | Reveal the current file in the tree. |
 | Space ff or Space sg | Find project files or search their contents. |
