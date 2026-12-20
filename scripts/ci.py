@@ -70,7 +70,7 @@ def select(paths, before=b"", after=b""):
                 targets.add("storage")
         elif path.startswith("modules/features/neovim/"):
             targets.update(EDITOR)
-            if path.endswith("/appearance.nix"):
+            if path.endswith(("/appearance.nix", "/appearance.lua")):
                 targets.add("theme-catalog")
         elif path.startswith(("modules/features/desktop/", "modules/checks/desktop.")):
             targets.update({"thinkpad", "desktop", "web-apps", "laptop"})
@@ -84,10 +84,6 @@ def select(paths, before=b"", after=b""):
             targets.update({"theme-catalog", "desktop", "terminal"} | EDITOR)
         elif path.startswith(("agents/", "modules/features/agents/", "packages/roborev/")):
             targets.update(AGENTS)
-        elif path == "modules/security/ssh.nix":
-            targets.update(HOSTS | {"ssh", "terminal"})
-        elif path == "modules/security/containers.nix":
-            targets.update(LINUX | {"containers"})
         elif path.startswith("modules/features/storage/"):
             targets.update(LINUX | {"storage"})
             if path.endswith("/maintenance.nix"):

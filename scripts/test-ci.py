@@ -19,6 +19,11 @@ class Scope(unittest.TestCase):
                 ],
             )
 
+    def test_editor_appearance(self):
+        for ext in ("lua", "nix"):
+            _, targets = select({f"modules/features/neovim/appearance.{ext}"})
+            self.assertEqual(targets, {"neovim", "neovim-workflow", "theme-catalog"})
+
     def test_enrollment(self):
         paths = {".sops.yaml", "secrets/hosts/thinkpad.yaml"}
         before = (
@@ -68,6 +73,8 @@ class Scope(unittest.TestCase):
             {"flake.lock"},
             {"flake.nix"},
             {"modules/roles/base.nix"},
+            {"modules/security/ssh.nix"},
+            {"modules/security/containers.nix"},
             {"docs/new.nix"},
             {"modules/hosts/new/default.nix"},
             {"README.md", "unknown"},
