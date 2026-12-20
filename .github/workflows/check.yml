@@ -42,7 +42,7 @@ jobs:
         env:
           RECIPE: ${{ steps.scope.outputs.recipe }}
         run: nix develop --no-update-lock-file --command just "$RECIPE"
-      - name: Build native checks and affected systems
+      - name: Build affected systems
         if: steps.scope.outputs.targets != ''
         env:
           TARGETS: ${{ steps.scope.outputs.targets }}

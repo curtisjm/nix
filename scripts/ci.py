@@ -1,5 +1,3 @@
-"""Select native CI builds for the checked-out PR merge."""
-
 import os
 import re
 import subprocess
