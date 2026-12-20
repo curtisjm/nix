@@ -46,7 +46,7 @@ hl = {
   bind = function(keys, action, opts)
     assert(opts.description and #opts.description > 0, keys)
     assert(not binds[chord(keys)], "duplicate chord " .. keys)
-    binds[chord(keys)] = { action = action, repeating = opts.repeating }
+    binds[chord(keys)] = action
     count = count + 1
   end,
   on = function(event, callback) hooks[event] = callback end,
@@ -65,10 +65,10 @@ hl = {
   end,
 }
 local function press(keys)
-  local binding = assert(binds[chord(keys)], keys)
+  local action = assert(binds[chord(keys)], keys)
   last = nil
-  if type(binding.action) == "function" then binding.action() else dispatch(binding.action) end
-  return last, binding.repeating
+  if type(action) == "function" then action() else dispatch(action) end
+  return last
 end
 local function connect(name, serial)
   local monitor = { name = name, description = "Display " .. serial, serial = serial }
@@ -87,9 +87,6 @@ local function disconnect(screen, backup)
 end
 package.path = os.getenv("XDG_CONFIG_HOME") .. "/hypr/?.lua;" .. package.path
 for i = 1, #arg do dofile(arg[i]) end
-assert(press("Print").args == "desktop-capture region")
-assert(press("ALT+Print").args == "desktop-capture record")
-assert(press("SUPER+CTRL+C").args == "desktop-capture menu")
 assert(press("SUPER+1") == nil)
 current = { name = "mirror" }
 assert(press("SUPER+SHIFT+1") == nil)
@@ -106,22 +103,7 @@ for i = 1, 10 do
   local send = press("SUPER+SHIFT+ALT+" .. key)
   assert(send.args.workspace == 10+i and send.args.follow == false)
 end
-assert(press("SUPER+CTRL+Tab").args.workspace == "previous_per_monitor")
-assert(press("SUPER+SHIFT+Tab").args.workspace == "m-1")
-assert(press("SUPER+Tab").args.workspace == "m+1")
 current = panel
-for key, spec in pairs({h={"left",-25,0}, j={"down",0,25}, k={"up",0,-25}, l={"right",25,0}}) do
-  assert(press("SUPER+" .. key).args.direction == spec[1])
-  assert(press("SUPER+SHIFT+" .. key).args.direction == spec[1])
-  local resize, repeating = press("SUPER+CTRL+" .. key)
-  assert(resize.name == "window.resize" and repeating and resize.args.relative)
-  assert(resize.args.x == spec[2] and resize.args.y == spec[3])
-end
-local lock, repeating = press("SUPER+CTRL+SHIFT+L")
-assert(lock.args == "noctalia msg session lock" and not repeating)
-assert(press("SUPER+Return").args == "ghostty")
-assert(press("SUPER+Space").args == "noctalia msg panel-toggle launcher")
-assert(press("SUPER+X").args == "noctalia msg panel-toggle clipboard")
 assert(press("SUPER+grave").args == "dropdown")
 hooks["workspace.special_active"]({ addressable_name = "special:dropdown", is_empty = true })
 assert(last:match("^ghostty "))

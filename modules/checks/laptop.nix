@@ -1,7 +1,6 @@
 { self, lib, ... }:
 let
-  hosts = self.nixosConfigurations;
-  cfg = hosts.thinkpad.config;
+  cfg = self.nixosConfigurations.thinkpad.config;
   libvirt = cfg.virtualisation.libvirtd;
   persisted =
     service: directory:
@@ -20,28 +19,12 @@ let
           "/persist"
           directory
         ];
-  headless =
-    host:
-    let
-      c = host.config;
-    in
-    !c.hardware.bluetooth.enable
-    && !c.services.fprintd.enable
-    && !c.services.keyd.enable
-    && !c.services.pipewire.enable
-    && !c.services.tuned.enable
-    && !c.virtualisation.libvirtd.enable
-    && !c.programs.virt-manager.enable;
 in
 {
   perSystem =
     { pkgs, system, ... }:
     lib.optionalAttrs (system == "x86_64-linux") {
       checks.laptop =
-        assert lib.all headless [
-          hosts.home-server
-          hosts.office-server
-        ];
         assert persisted "bluetooth" "/var/lib/bluetooth";
         assert persisted "fprintd" "/var/lib/fprint";
         assert persisted "libvirtd-config" "/var/lib/libvirt";

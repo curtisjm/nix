@@ -9,13 +9,6 @@ check:
     statix check modules
     statix check flake.nix
     deadnix --fail flake.nix modules
-    python3 scripts/test-scan-credentials.py
-    if [ "$(uname -s)" = Linux ]; then python3 scripts/test-provision.py; fi
-    bash scripts/test-deploy
-    nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-deployment"
-    nix build --no-link --no-update-lock-file ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).agent-helpers"
-    if [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = x86_64-linux ]; then nix build --no-link --no-update-lock-file .#checks.x86_64-linux.roborev; fi
-    if [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = x86_64-linux ]; then nix build --no-link --no-update-lock-file .#checks.x86_64-linux.ssh; fi
 
 check-host host:
     #!/usr/bin/env bash

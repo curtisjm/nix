@@ -16,7 +16,9 @@ Choose checks that exercise the change. Local checks and Roborev are advisory be
 
 - For a host edit, run `just check-host thinkpad` with the affected hostname. This evaluates the system derivation without building it.
 - For a feature, build its check when useful. For example, run `nix build --no-link .#checks.x86_64-linux.neovim-workflow` for editor navigation.
-- For a broader review, run `just check` in the development shell. It scans the checkout, evaluates the fleet and runs selected tests.
+- For a broader review, run `just check` in the development shell. It scans the checkout, evaluates the fleet and runs formatting and lint checks.
+
+Run individual tests when working on the code they cover. For example, `python3 scripts/test-scan-credentials.py` exercises the credential scanner, `bash scripts/test-deploy` checks the deployment recipes and `nix build --no-link .#checks.x86_64-linux.ssh` checks SSH policy.
 
 ## Build a user environment
 
