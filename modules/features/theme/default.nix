@@ -26,7 +26,10 @@
             types.submodule {
               options = {
                 render = mkOption { type = types.functionTo (types.attrsOf types.str); };
-                reload = mkOption { type = types.lines; };
+                reload = mkOption {
+                  type = types.lines;
+                  default = "";
+                };
                 events = mkOption {
                   type = types.listOf (
                     types.enum [

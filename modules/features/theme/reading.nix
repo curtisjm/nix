@@ -17,7 +17,6 @@ let
         }
       '';
     };
-    reload = ":";
   };
   reader = { config, ... }: {
     xdg.configFile."zathura/zathurarc".source =
@@ -41,7 +40,6 @@ let
           set recolor-lightcolor "${roles.bg}"
         '';
       };
-      reload = ''echo "Zathura: next launch"'';
     };
   };
 in

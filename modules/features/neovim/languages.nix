@@ -43,56 +43,23 @@
           settings.mappings_disable.n = [ "K" ];
         };
       };
-      lsp.servers =
-        lib.genAttrs [
-          "ts_ls"
-          "pyright"
-          "ruff"
-          "nixd"
-          "lua_ls"
-          "bashls"
-          "marksman"
-          "jsonls"
-          "yamlls"
-          "taplo"
-          "gopls"
-          "rust_analyzer"
-          "r_language_server"
-          "texlab"
-        ] (_: fromPath)
-        // {
-          clangd = fromPath // {
-            config = {
-              cmd = [
-                "clangd"
-                "--background-index"
-                "--clang-tidy"
-                "--header-insertion=iwyu"
-                "--completion-style=detailed"
-                "--function-arg-placeholders"
-                "--fallback-style=webkit"
-              ];
-              root_markers = [
-                "Makefile"
-                "configure.ac"
-                "configure.in"
-                "config.h.in"
-                "meson.build"
-                "meson_options.txt"
-                "build.ninja"
-                "compile_commands.json"
-                "compile_flags.txt"
-                ".git"
-              ];
-              capabilities.offsetEncoding = [ "utf-16" ];
-              init_options = {
-                usePlaceholders = true;
-                completeUnimported = true;
-                clangdFileStatus = true;
-              };
-            };
-          };
-        };
+      lsp.servers = lib.genAttrs [
+        "ts_ls"
+        "pyright"
+        "ruff"
+        "nixd"
+        "lua_ls"
+        "bashls"
+        "marksman"
+        "jsonls"
+        "yamlls"
+        "taplo"
+        "clangd"
+        "gopls"
+        "rust_analyzer"
+        "r_language_server"
+        "texlab"
+      ] (_: fromPath);
       globals.tex_flavor = "latex";
       extraConfigLua = ''
         vim.g.vimtex_quickfix_method = vim.fn.executable("pplatex") == 1 and "pplatex" or "latexlog"

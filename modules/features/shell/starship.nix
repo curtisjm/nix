@@ -36,7 +36,6 @@
             error_symbol = "[❯](bold ${roles.error})"
           '';
         };
-        reload = ''echo "starship: next prompt" >&2'';
       };
     };
 }

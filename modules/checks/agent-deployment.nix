@@ -39,7 +39,10 @@
               self.modules.homeManager.grok
               { _module.args.fleetMcpServers = import ../features/agents/mcp/_shared.nix; }
               (import ../features/agents/_instructions.nix instructions)
-              (import ../features/agents/_resources.nix { inherit root upstreams; })
+              (import ../features/agents/_resources.nix {
+                inherit root upstreams;
+                bin = root + "/bin";
+              })
               {
                 home = {
                   username = "fixture";

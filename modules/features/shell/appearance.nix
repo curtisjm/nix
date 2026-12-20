@@ -33,7 +33,6 @@
       fleet.theme.apps = {
         bat = {
           render = theme: { "bat.conf" = "--theme=fleet-${theme.name}\n"; };
-          reload = ''echo "bat: next launch" >&2'';
         };
         fzf = {
           render = { roles, ... }: {
@@ -43,13 +42,11 @@
               --color=spinner:${secondary},header:${tertiary},border:${border},gutter:${bg}
             '';
           };
-          reload = ''echo "fzf: next launch" >&2'';
         };
         btop = {
           render = { roles, ... }: {
             "btop.theme" = import ./_btop.nix lib roles;
           };
-          reload = ''echo "btop: Ctrl+R to reload or next launch" >&2'';
         };
       };
     };

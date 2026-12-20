@@ -31,8 +31,7 @@
         apps = {
           inherit (cfg.apps) neovim;
           probe = {
-            events = [ ];
-            reload = ":";
+            reload = "";
             render = theme: { "surfaces.json" = builtins.toJSON theme.surfaces; };
           };
         };
