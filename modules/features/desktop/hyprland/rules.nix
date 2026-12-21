@@ -1,6 +1,11 @@
 {
   flake.modules.homeManager.hyprland.wayland.windowManager.hyprland.settings.window_rule = [
     {
+      name = "helium-activation";
+      match.class = "^helium$";
+      focus_on_activate = true;
+    }
+    {
       name = "dropdown-terminal";
       match.class = "^com[.]mitchellh[.]ghostty[.]Dropdown$";
       workspace = "special:dropdown";
