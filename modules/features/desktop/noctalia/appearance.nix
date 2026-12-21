@@ -101,14 +101,15 @@
               font_family = "${config.gtk.font.name}"
               corner_radius_scale = ${toString (appearance.rounding / 10.0)}
               [accessibility]
-              font_scale = 1.1
+              ui_scale = 0.9
+              font_scale = 1.0
               [shell.panel]
               transparency_mode = "${surfaces.panel.mode}"
               border_width = ${toString appearance.borderSize}
               [bar.main]
               margin_ends = ${toString appearance.bar.margin}
               margin_edge = ${toString appearance.bar.margin}
-              thickness = ${toString appearance.bar.thickness}
+              thickness = ${toString (builtins.div (appearance.bar.thickness * 9 + 5) 10)}
               border_width = ${toString appearance.borderSize}
               radius = ${toString appearance.rounding}
               capsule_radius = ${toString appearance.rounding}
