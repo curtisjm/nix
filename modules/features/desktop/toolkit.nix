@@ -34,9 +34,15 @@
     in
     {
       dconf.settings."org/gnome/desktop/wm/preferences".button-layout = buttonLayout;
+      fonts.fontconfig.defaultFonts.sansSerif = [ config.gtk.font.name ];
       gtk = {
         enable = true;
         iconTheme = icons;
+        font = {
+          name = "Inter";
+          package = pkgs.inter;
+          size = 12;
+        };
         gtk3.extraConfig.gtk-decoration-layout = buttonLayout;
         gtk4.extraConfig = {
           gtk-decoration-layout = buttonLayout;
