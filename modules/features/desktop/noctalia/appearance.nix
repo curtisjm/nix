@@ -8,6 +8,7 @@
     }:
     let
       cfg = config.fleet.theme;
+      uiScale = 0.9;
       ansiColors =
         colors:
         lib.listToAttrs (
@@ -101,7 +102,7 @@
               font_family = "${config.gtk.font.name}"
               corner_radius_scale = ${toString (appearance.rounding / 10.0)}
               [accessibility]
-              ui_scale = 0.9
+              ui_scale = ${toString uiScale}
               font_scale = 1.0
               [shell.panel]
               transparency_mode = "${surfaces.panel.mode}"
@@ -109,7 +110,7 @@
               [bar.main]
               margin_ends = ${toString appearance.bar.margin}
               margin_edge = ${toString appearance.bar.margin}
-              thickness = ${toString (builtins.div (appearance.bar.thickness * 9 + 5) 10)}
+              thickness = ${toString (builtins.floor (appearance.bar.thickness * uiScale + 0.5))}
               border_width = ${toString appearance.borderSize}
               radius = ${toString appearance.rounding}
               capsule_radius = ${toString appearance.rounding}
