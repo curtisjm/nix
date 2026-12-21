@@ -15,8 +15,8 @@ for slot = 1, displays.slots do
       if id then hl.dispatch(hl.dsp.window.move({ workspace = id, follow = follow })) end
     end
   end
-  bind("SHIFT + " .. key, "Move and follow to workspace " .. slot, move(true))
-  bind("SHIFT + ALT + " .. key, "Send to workspace " .. slot, move(false))
+  bind("SHIFT + " .. key, "Send to workspace " .. slot, move(false))
+  bind("SHIFT + ALT + " .. key, "Move and follow to workspace " .. slot, move(true))
 end
 bind("Tab", "Next workspace", hl.dsp.focus({ workspace = "m+1" }))
 bind("SHIFT + Tab", "Previous workspace", hl.dsp.focus({ workspace = "m-1" }))

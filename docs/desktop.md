@@ -26,7 +26,7 @@ If a saved Noctalia preference overrides the selected theme, check the effective
 
 Hold Super and use H, J, K or L to focus left, down, up or right. Add Shift to move the window or Ctrl to resize it. Super+Alt+L cycles through dwindle, master and scrolling layouts on the current workspace.
 
-Each monitor has ten numbered workspaces. Super+1 through Super+0 select a workspace on the focused monitor. Add Shift to move the window and follow it, or Shift+Alt to send it without following. Super+Ctrl+Tab returns to the last workspace on that monitor.
+Each monitor has ten numbered workspaces. Super+1 through Super+0 select a workspace on the focused monitor. Press Super+Shift+number to send the window and stay on the current workspace. Add Alt to follow the window. Super+Ctrl+Tab returns to the last workspace on that monitor.
 
 | Action | Shortcut |
 | --- | --- |

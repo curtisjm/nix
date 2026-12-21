@@ -98,10 +98,10 @@ for i = 1, 10 do
   assert(current == external and current.active_workspace.id == 10+i)
   assert(current.active_workspace.name == tostring(i))
   assert(panel.active_workspace.id == 1)
-  local move = press("SUPER+SHIFT+" .. key)
-  assert(move.args.workspace == 10+i and move.args.follow)
-  local send = press("SUPER+SHIFT+ALT+" .. key)
+  local send = press("SUPER+SHIFT+" .. key)
   assert(send.args.workspace == 10+i and send.args.follow == false)
+  local move = press("SUPER+SHIFT+ALT+" .. key)
+  assert(move.args.workspace == 10+i and move.args.follow)
 end
 current = panel
 assert(press("SUPER+grave").args == "dropdown")
