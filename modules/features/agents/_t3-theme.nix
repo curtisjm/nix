@@ -14,9 +14,60 @@ let
   mutedText = mix 75 fg;
   outline = mix 40 fg;
   errorText = import ../theme/_lib/mix.nix lib error 40 fg;
+  # Keep small chip labels legible on raised message surfaces.
+  chipSecondary = import ../theme/_lib/mix.nix lib roles.secondary 35 fg;
+  chipError = import ../theme/_lib/mix.nix lib error 60 fg;
   success = roles.success or (builtins.elemAt roles.ansi 10);
   warning = builtins.elemAt roles.ansi 3;
   update = builtins.elemAt roles.ansi 2;
+  yellow = builtins.elemAt roles.ansi 11;
+  aqua = builtins.elemAt roles.ansi 14;
+  # T3 0.1.16 drops syntax.dark from environment themes. Pierre emits inline
+  # hex colors in chat and Chromium serializes them as RGB in the composer.
+  pierreColors = {
+    "737373" = mix 80 fg; # comments
+    "5ecc71" = success; # strings
+    "61d5c0" = aqua;
+    "64d1db" = aqua;
+    "ffd452" = yellow;
+    "68cdf2" = roles.secondary; # literals
+    "ff678d" = roles.secondary; # keywords
+    "08c0ef" = aqua;
+    "9d6afb" = accent; # functions
+    "d568ea" = yellow; # types
+    "ffa359" = roles.tertiary;
+    "ffab16" = roles.tertiary;
+    "a3a3a3" = fg;
+    "009fff" = accent;
+    "ff855e" = roles.secondary;
+    "60d199" = aqua;
+    "636363" = fg; # punctuation
+    "69b1ff" = accent;
+    "fafafa" = fg;
+    "07c480" = success;
+    "ff2e3f" = errorText;
+    "ffca00" = yellow;
+    "adadb1" = mutedText; # file icons
+    "ff6762" = errorText;
+    "d5512f" = errorText;
+  };
+  pierreRule =
+    hex: color:
+    let
+      rgb =
+        lib.concatMapStringsSep ", "
+          (offset: toString (lib.fromHexString (builtins.substring offset 2 hex)))
+          [
+            0
+            2
+            4
+          ];
+    in
+    ''
+      :is(.chat-markdown-codeblock pre span, svg[data-pierre-icon]):is([style^="color:#${hex}" i], [style^="color: rgb(${rgb})"]) {
+        color: ${color} !important;
+      }
+    '';
 in
 {
   name = "Fleet";
@@ -26,6 +77,9 @@ in
   css = ''
     :root.dark {
       --radius: ${toString appearance.rounding}px;
+      --control-radius: var(--radius);
+      --app-scrollbar-thumb: ${border};
+      --app-scrollbar-thumb-hover: ${mutedText};
       --radius-xl: var(--radius);
       --radius-2xl: var(--radius);
       --radius-3xl: var(--radius);
@@ -39,8 +93,92 @@ in
       --diff-addition-foreground: var(--success-foreground);
       --diff-deletion-foreground: var(--error-foreground);
     }
-    /* Linked PRs also appear in a tooltip outside the thread row. */
-    [data-thread-item], [data-slot="tooltip-popup"] {
+    /* Pierre renders rows inside a shadow root. Its host accepts these color and layout variables. */
+    @media (forced-colors: none) {
+      file-tree-container {
+        --radius-md: var(--radius);
+        --trees-border-radius-override: var(--radius);
+        --trees-accent-override: ${accent};
+        --trees-border-color-override: ${border};
+        --trees-indent-guide-bg-override: ${border};
+        --trees-input-bg-override: ${raised};
+        --trees-hover-bg-override: ${raised};
+        --trees-selected-bg-override: ${selection};
+        --trees-selected-fg-override: ${fg};
+        --trees-scrollbar-thumb-override: ${border};
+        --trees-status-added-override: var(--diff-addition-foreground);
+        --trees-status-untracked-override: var(--diff-addition-foreground);
+        --trees-status-deleted-override: var(--diff-deletion-foreground);
+        --trees-status-modified-override: ${yellow};
+        --trees-status-renamed-override: ${accent};
+        --trees-icon-gray: ${mutedText};
+        --trees-icon-red: ${errorText};
+        --trees-icon-vermilion: ${errorText};
+        --trees-icon-orange: ${roles.tertiary};
+        --trees-icon-yellow: ${yellow};
+        --trees-icon-green: ${success};
+        --trees-icon-teal: ${aqua};
+        --trees-icon-cyan: ${aqua};
+        --trees-icon-blue: ${accent};
+        --trees-icon-indigo: ${accent};
+        --trees-icon-purple: ${roles.secondary};
+        --trees-icon-pink: ${roles.secondary};
+        --trees-icon-mauve: ${chipSecondary};
+        --document-icon-stroke: ${accent};
+      }
+    }
+
+    @media (forced-colors: none) {
+      ${lib.concatStrings (lib.mapAttrsToList pierreRule pierreColors)}
+    }
+    .chat-markdown-codeblock pre {
+      color: ${fg} !important;
+    }
+    .chat-markdown-codeblock,
+    .chat-markdown :not(pre) > code {
+      border-radius: var(--radius);
+    }
+    .chat-markdown :not(pre) > code {
+      background: ${raised};
+      color: ${fg};
+    }
+    .chat-markdown.user-message-markdown :not(pre) > code {
+      background: ${bg};
+    }
+    html[data-theme-id] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock-header {
+      background: ${raised};
+      color: ${fg};
+      padding-bottom: 0.375rem;
+      border-bottom: 1px solid ${border};
+    }
+
+    /* T3 sets chip colors inline on html. Override them where the chips inherit them. */
+    body {
+      --context-chip-file: ${accent};
+      --context-chip-mention: ${accent};
+      --context-chip-image: ${accent};
+      --context-chip-video: ${roles.tertiary};
+      --context-chip-terminal: ${success};
+      --context-chip-element: ${roles.tertiary};
+      --context-chip-preview-annotation: ${roles.tertiary};
+      --context-chip-review-comment: ${chipSecondary};
+      --context-chip-pull-request: ${accent};
+      --context-chip-pr-open: ${success};
+      --context-chip-pr-draft: ${fg};
+      --context-chip-pr-merged: ${chipSecondary};
+      --context-chip-pr-closed: ${chipError};
+      --context-chip-skill: ${chipSecondary};
+      --context-chip-model: ${roles.tertiary};
+      --context-chip-thread: ${accent};
+      --context-chip-environment: ${success};
+      --context-chip-citation: ${accent};
+      --context-chip-doc-pdf: ${chipError};
+      --context-chip-doc-word: ${accent};
+      --context-chip-doc-spreadsheet: ${success};
+      --context-chip-doc-slides: ${roles.tertiary};
+      --context-chip-doc-epub: ${chipSecondary};
+    }
+    [data-thread-item], [data-thread-details-card], [data-slot="badge"], [data-slot="tooltip-popup"] {
       --color-indigo-300: ${accent};
       --color-emerald-300: var(--success-foreground);
       --color-violet-300: ${roles.secondary};
@@ -75,7 +213,6 @@ in
 
     :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="input-group"],
         [data-slot="number-field-group"], [data-slot="select-trigger"]).border-input {
-      --control-radius: var(--radius);
       border-radius: var(--radius);
       &:not([aria-invalid="true"], :has([aria-invalid="true"])) {
         border-color: ${outline};
@@ -91,7 +228,8 @@ in
       else
         ''
           :is(button, [role="button"], [data-slot="menu-popup"], [data-slot="popover-popup"],
-              [data-slot="dialog-popup"], [data-user-message-bubble], [data-thread-item]) {
+              [data-slot="dialog-popup"], [data-slot="tooltip-popup"], [data-user-message-bubble], [data-thread-item],
+              [data-thread-details-card]) {
             border-radius: var(--radius);
           }
           :is(button, [role="button"])::before,

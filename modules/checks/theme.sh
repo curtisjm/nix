@@ -60,7 +60,15 @@ while read -r id scheme colors; do
   jq -e --slurpfile editor "$current/neovim.json" '
     .accent as $accent |
     (if $editor[0].colorscheme == "rose-pine-main" then $editor[0].palette.leaf else $editor[0].ansi[10] end) as $success |
-    .css | contains("--color-indigo-300: \($accent)") and
+    .colors.sidebarRowSelected as $selection |
+    def function_color($selector):
+      any(split("}")[]; contains(".chat-markdown-codeblock pre") and
+        contains($selector) and contains("color: \($accent) !important"));
+    .css | function_color("color:#9d6afb") and function_color("color: rgb(157, 106, 251)") and
+      contains("--context-chip-mention: \($accent)") and
+      contains("--trees-selected-bg-override: \($selection)") and
+      contains("--trees-icon-green: \($success)") and
+      contains("--color-indigo-300: \($accent)") and
       contains("--success-foreground: \($success)") and
       contains("--color-emerald-300: var(--success-foreground)") and
       contains("--chat-composer-contrast-outline: \($accent)")
