@@ -7,6 +7,7 @@ let
     secondary = foam;
     tertiary = rose;
     error = love;
+    success = leaf;
     border = muted;
     raised = surface;
     selection = selection;

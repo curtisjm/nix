@@ -57,6 +57,13 @@ fleet-theme toggle
 while read -r id scheme colors; do
   fleet-theme select "$id"
   status "$id" false primary
+  jq -e --slurpfile editor "$current/neovim.json" '
+    .accent as $accent |
+    (if $editor[0].colorscheme == "rose-pine-main" then $editor[0].palette.leaf else $editor[0].ansi[10] end) as $success |
+    .css | contains("--color-indigo-300: \($accent)") and
+      contains("--success-foreground: \($success)") and
+      contains("--chat-composer-contrast-outline: \($accent)")
+  ' "$published"
   if [[ $id == nord ]]; then
     published_colors 2e3440 88c0d0 d8dee9
     jq -e '(.css | contains("--radius: 0px")) and .colors.surfaceRaised == "#3b4252" and .colors.input == "#4c566a"' "$published"

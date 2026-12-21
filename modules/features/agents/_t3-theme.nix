@@ -12,6 +12,8 @@ let
     ;
   mix = import ../theme/_lib/mix.nix lib bg;
   mutedText = mix 75 fg;
+  outline = mix 40 fg;
+  success = roles.success or (builtins.elemAt roles.ansi 10);
   warning = builtins.elemAt roles.ansi 3;
   update = builtins.elemAt roles.ansi 2;
 in
@@ -21,11 +23,50 @@ in
   canvas = bg;
   inherit accent;
   css = ''
-    :root {
+    :root.dark {
       --radius: ${toString appearance.rounding}px;
       --radius-xl: var(--radius);
       --radius-2xl: var(--radius);
       --radius-3xl: var(--radius);
+      --success: ${success};
+      --success-foreground: ${success};
+      --info-foreground: ${accent};
+      --guest-foreground: ${roles.secondary};
+    }
+    :root:not([data-diff-color-scheme="blue-orange"]) {
+      --diff-addition-foreground: var(--success-foreground);
+      --diff-deletion-foreground: var(--error-foreground);
+    }
+    [data-thread-item] {
+      --color-indigo-300: ${accent};
+      --color-emerald-300: var(--success-foreground);
+      --color-violet-300: ${roles.secondary};
+      --color-red-300: ${error};
+    }
+
+    /* T3 paints the fill and frame on different layers when a banner or context row is present. */
+    [data-slot="composer-shell"]::before,
+    [data-slot="composer-host"],
+    [data-slot="composer-host"]::before,
+    [data-chat-composer-main-surface],
+    [data-chat-composer-surface] {
+      border-radius: var(--radius);
+    }
+    [data-slot="composer-host"] {
+      --chat-composer-contrast-outline: ${outline};
+      --chat-composer-highlight: transparent;
+    }
+    [data-slot="composer-host"]:focus-within {
+      --chat-composer-contrast-outline: ${accent};
+    }
+
+    :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"]).border-input {
+      border-radius: var(--radius);
+      &:not([aria-invalid="true"], :has([aria-invalid="true"])) {
+        border-color: ${outline};
+        box-shadow: none;
+        &:focus-within { border-color: ${accent}; }
+      }
     }
     ${
       if appearance.rounding == 0 then
@@ -34,12 +75,12 @@ in
         ''
       else
         ''
-          :is(button, [role="button"], [data-slot="input"], [data-slot="select-trigger"],
-              [data-slot="composer-host"], [data-user-message-bubble], [data-thread-item]) {
+          :is(button, [role="button"], [data-slot="menu-popup"], [data-slot="popover-popup"],
+              [data-slot="dialog-popup"], [data-user-message-bubble], [data-thread-item]) {
             border-radius: var(--radius);
           }
-          :is(button, [role="button"], [data-slot="composer-host"])::before,
-          :is(button, [role="button"], [data-slot="composer-host"])::after {
+          :is(button, [role="button"])::before,
+          :is(button, [role="button"])::after {
             border-radius: inherit;
           }
         ''
