@@ -41,7 +41,7 @@
         font = {
           name = "Inter";
           package = pkgs.inter;
-          size = 12;
+          size = 11;
         };
         gtk3.extraConfig.gtk-decoration-layout = buttonLayout;
         gtk4.extraConfig = {

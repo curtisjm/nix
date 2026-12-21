@@ -1,6 +1,11 @@
 {
   flake.modules.homeManager.ghostty =
-    { pkgs, lib, ... }:
+    {
+      config,
+      pkgs,
+      lib,
+      ...
+    }:
     {
       fleet.theme.apps.ghostty = {
         events = [
@@ -24,7 +29,9 @@
               selection-foreground = ${roles.fg}
               background-opacity = ${toString surfaces.ghostty.opacity}
               font-family = ${appearance.font}
-              font-size = ${toString appearance.size}
+              font-size = ${
+                toString (if pkgs.stdenv.hostPlatform.isDarwin then appearance.size else config.gtk.font.size)
+              }
               ${lib.concatStringsSep "\n" (lib.imap0 (i: c: "palette = ${toString i}=${c}") roles.ansi)}
             '';
           };
