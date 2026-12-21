@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  desktop.home-manager.users.curtis.programs.t3code.clientSettings = {
+  clientSettings = {
     sidebarProjectGroupingMode = "repository_path";
     notificationMode = "notifications";
     inAppNotificationsEnabled = true;
@@ -9,8 +9,19 @@ let
 in
 {
   flake.modules = {
-    nixos.workstation = desktop;
-    darwin.workstation = desktop;
+    nixos.workstation.home-manager.users.curtis =
+      { config, ... }:
+      {
+        programs.t3code.clientSettings = clientSettings // {
+          fontFamilySans = config.gtk.font.name;
+          fontSizeInterface = 16;
+          fontFamilyCode = "JetBrainsMono Nerd Font";
+          fontSizeCode = 14;
+          fontFamilyTerminal = "JetBrainsMono Nerd Font";
+          fontSizeTerminal = 14;
+        };
+      };
+    darwin.workstation.home-manager.users.curtis.programs.t3code = { inherit clientSettings; };
 
     homeManager.agents =
       { pkgs, ... }:
