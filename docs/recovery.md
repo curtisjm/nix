@@ -52,3 +52,6 @@ Helium reads the packaged defaults only on first run. To match them in an existi
 - Under **Appearance and behavior**, select **Vertical**. Leave **Show vertical tabs on right side** off. Enable **Frameless mode** and select **Use GTK** for [system colors](toolkit.md).
 - Under **Search engine**, select **Google**.
 - Under **On startup**, select **Open the New Tab page**.
+- In `helium://settings/system/shortcuts`, add Ctrl+[ to **Back** and Ctrl+] to **Forward**. Keep Alt+Left and Alt+Right.
+
+The ThinkPad launcher gives Helium the GTK Emacs key theme. In the address bar, Ctrl+N and Ctrl+P move down and up through suggestions. Ctrl+A and Ctrl+E move to the start and end of the line. Use Ctrl+L to select the whole address.

@@ -19,11 +19,29 @@
             vertical_right_aligned = false;
             rounded_frame = false;
             zen_mode = true; # Frameless mode
+            custom_accelerators = {
+              "33000".added = [ "Control+BracketLeft" ]; # Back
+              "33001".added = [ "Control+BracketRight" ]; # Forward
+            };
           };
         }
       );
 
+      # Chromium uses GTK's Emacs key theme for Ctrl+N and Ctrl+P in the address bar.
+      keyTheme = pkgs.runCommand "helium-key-theme" { } ''
+        mkdir -p "$out"
+        cp ${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/*/glib-2.0/schemas/org.gnome.desktop.{interface.gschema,enums}.xml "$out"
+        cat > "$out/99-helium.gschema.override" <<'EOF'
+        [org.gnome.desktop.interface]
+        gtk-key-theme='Emacs'
+        EOF
+        ${pkgs.glib.dev}/bin/glib-compile-schemas --strict "$out"
+      '';
+
       helium = inputs.browser-helium.packages.${system}.default.overrideAttrs (old: {
+        preFixup = old.preFixup + ''
+          gappsWrapperArgs+=(--set GSETTINGS_SCHEMA_DIR "${keyTheme}")
+        '';
         postInstall = (old.postInstall or "") + ''
           ln -s ${initialPreferences} "$out/opt/helium/initial_preferences"
         '';
