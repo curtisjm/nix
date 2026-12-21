@@ -98,8 +98,10 @@
               source = "custom"
               custom_palette = "fleet-${name}"
               [shell]
-              font_family = "${appearance.font}"
+              font_family = "${config.gtk.font.name}"
               corner_radius_scale = ${toString (appearance.rounding / 10.0)}
+              [accessibility]
+              font_scale = 1.1
               [shell.panel]
               transparency_mode = "${surfaces.panel.mode}"
               border_width = ${toString appearance.borderSize}
