@@ -14,6 +14,9 @@ let
   mutedText = mix 75 fg;
   outline = mix 40 fg;
   errorText = import ../theme/_lib/mix.nix lib error 40 fg;
+  # Keep small chip labels legible on raised message surfaces.
+  chipSecondary = import ../theme/_lib/mix.nix lib roles.secondary 35 fg;
+  chipError = import ../theme/_lib/mix.nix lib error 60 fg;
   success = roles.success or (builtins.elemAt roles.ansi 10);
   warning = builtins.elemAt roles.ansi 3;
   update = builtins.elemAt roles.ansi 2;
@@ -26,6 +29,7 @@ in
   css = ''
     :root.dark {
       --radius: ${toString appearance.rounding}px;
+      --control-radius: var(--radius);
       --radius-xl: var(--radius);
       --radius-2xl: var(--radius);
       --radius-3xl: var(--radius);
@@ -39,8 +43,33 @@ in
       --diff-addition-foreground: var(--success-foreground);
       --diff-deletion-foreground: var(--error-foreground);
     }
-    /* Linked PRs also appear in a tooltip outside the thread row. */
-    [data-thread-item], [data-slot="tooltip-popup"] {
+    /* T3 sets chip colors inline on html. Override them where the chips inherit them. */
+    body {
+      --context-chip-file: ${accent};
+      --context-chip-mention: ${accent};
+      --context-chip-image: ${accent};
+      --context-chip-video: ${roles.tertiary};
+      --context-chip-terminal: ${success};
+      --context-chip-element: ${roles.tertiary};
+      --context-chip-preview-annotation: ${roles.tertiary};
+      --context-chip-review-comment: ${chipSecondary};
+      --context-chip-pull-request: ${accent};
+      --context-chip-pr-open: ${success};
+      --context-chip-pr-draft: ${fg};
+      --context-chip-pr-merged: ${chipSecondary};
+      --context-chip-pr-closed: ${chipError};
+      --context-chip-skill: ${chipSecondary};
+      --context-chip-model: ${roles.tertiary};
+      --context-chip-thread: ${accent};
+      --context-chip-environment: ${success};
+      --context-chip-citation: ${accent};
+      --context-chip-doc-pdf: ${chipError};
+      --context-chip-doc-word: ${accent};
+      --context-chip-doc-spreadsheet: ${success};
+      --context-chip-doc-slides: ${roles.tertiary};
+      --context-chip-doc-epub: ${chipSecondary};
+    }
+    [data-thread-item], [data-thread-details-card], [data-slot="badge"], [data-slot="tooltip-popup"] {
       --color-indigo-300: ${accent};
       --color-emerald-300: var(--success-foreground);
       --color-violet-300: ${roles.secondary};
@@ -75,7 +104,6 @@ in
 
     :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="input-group"],
         [data-slot="number-field-group"], [data-slot="select-trigger"]).border-input {
-      --control-radius: var(--radius);
       border-radius: var(--radius);
       &:not([aria-invalid="true"], :has([aria-invalid="true"])) {
         border-color: ${outline};
@@ -91,7 +119,8 @@ in
       else
         ''
           :is(button, [role="button"], [data-slot="menu-popup"], [data-slot="popover-popup"],
-              [data-slot="dialog-popup"], [data-user-message-bubble], [data-thread-item]) {
+              [data-slot="dialog-popup"], [data-user-message-bubble], [data-thread-item],
+              [data-thread-details-card]) {
             border-radius: var(--radius);
           }
           :is(button, [role="button"])::before,
