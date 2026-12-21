@@ -62,6 +62,7 @@ while read -r id scheme colors; do
     (if $editor[0].colorscheme == "rose-pine-main" then $editor[0].palette.leaf else $editor[0].ansi[10] end) as $success |
     .css | contains("--color-indigo-300: \($accent)") and
       contains("--success-foreground: \($success)") and
+      contains("--color-emerald-300: var(--success-foreground)") and
       contains("--chat-composer-contrast-outline: \($accent)")
   ' "$published"
   if [[ $id == nord ]]; then

@@ -13,6 +13,7 @@ let
   mix = import ../theme/_lib/mix.nix lib bg;
   mutedText = mix 75 fg;
   outline = mix 40 fg;
+  errorText = import ../theme/_lib/mix.nix lib error 40 fg;
   success = roles.success or (builtins.elemAt roles.ansi 10);
   warning = builtins.elemAt roles.ansi 3;
   update = builtins.elemAt roles.ansi 2;
@@ -30,6 +31,7 @@ in
       --radius-3xl: var(--radius);
       --success: ${success};
       --success-foreground: ${success};
+      --info: ${accent};
       --info-foreground: ${accent};
       --guest-foreground: ${roles.secondary};
     }
@@ -37,11 +39,14 @@ in
       --diff-addition-foreground: var(--success-foreground);
       --diff-deletion-foreground: var(--error-foreground);
     }
-    [data-thread-item] {
+    /* Linked PRs also appear in a tooltip outside the thread row. */
+    [data-thread-item], [data-slot="tooltip-popup"] {
       --color-indigo-300: ${accent};
       --color-emerald-300: var(--success-foreground);
       --color-violet-300: ${roles.secondary};
-      --color-red-300: ${error};
+      --color-red-300: var(--error-foreground);
+      --color-zinc-400: ${mutedText};
+      --color-teal-300: ${accent};
     }
 
     /* T3 paints the fill and frame on different layers when a banner or context row is present. */
@@ -49,18 +54,28 @@ in
     [data-slot="composer-host"],
     [data-slot="composer-host"]::before,
     [data-chat-composer-main-surface],
-    [data-chat-composer-surface] {
+    [data-chat-composer-surface],
+    [data-composer-banner-surface="detached"]::before {
       border-radius: var(--radius);
     }
-    [data-slot="composer-host"] {
-      --chat-composer-contrast-outline: ${outline};
+    [data-composer-banner-surface="attached"]::before {
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    [data-slot="composer-banner-attachment"] + [data-slot="composer-banner-attachment"]
+      [data-composer-banner-surface="attached"]::before {
+      border-radius: 0;
+    }
+    [data-slot="composer-shell"] {
+      --chat-composer-outline: ${outline};
       --chat-composer-highlight: transparent;
     }
     [data-slot="composer-host"]:focus-within {
       --chat-composer-contrast-outline: ${accent};
     }
 
-    :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"]).border-input {
+    :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="input-group"],
+        [data-slot="number-field-group"], [data-slot="select-trigger"]).border-input {
+      --control-radius: var(--radius);
       border-radius: var(--radius);
       &:not([aria-invalid="true"], :has([aria-invalid="true"])) {
         border-color: ${outline};
@@ -118,7 +133,7 @@ in
     placeholder = mutedText;
     secondaryLabel = mutedText;
     iconMuted = mutedText;
-    errorForeground = error;
+    errorForeground = errorText;
     errorSurface = mix 15 error;
     warningForeground = warning;
     warningSurface = mix 15 warning;
