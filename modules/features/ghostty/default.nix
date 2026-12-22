@@ -32,6 +32,7 @@ in
             macos-titlebar-style = "hidden";
           }
           // lib.optionalAttrs (!isDarwin) {
+            confirm-close-surface = false;
             gtk-single-instance = true;
           };
         };
