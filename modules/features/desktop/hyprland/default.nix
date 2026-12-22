@@ -27,7 +27,10 @@
         gaps_out = 10;
         resize_on_border = true;
       };
-      dwindle.preserve_split = true;
+      dwindle = {
+        preserve_split = true;
+        force_split = 2;
+      };
       misc.disable_hyprland_logo = true;
       render.cm_auto_hdr = 0;
     };
