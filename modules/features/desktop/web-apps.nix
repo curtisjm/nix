@@ -40,7 +40,10 @@
 
       helium = inputs.browser-helium.packages.${system}.default.overrideAttrs (old: {
         preFixup = old.preFixup + ''
-          gappsWrapperArgs+=(--set GSETTINGS_SCHEMA_DIR "${keyTheme}")
+          gappsWrapperArgs+=(
+            --set GSETTINGS_SCHEMA_DIR "${keyTheme}"
+            --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ pkgs.libpulseaudio ]}"
+          )
         '';
         postInstall = (old.postInstall or "") + ''
           ln -s ${initialPreferences} "$out/opt/helium/initial_preferences"
