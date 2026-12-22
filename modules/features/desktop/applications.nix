@@ -21,6 +21,7 @@
         code-cursor
         zed-editor
         inputs.llm-agents.packages.${stdenv.hostPlatform.system}.t3code-desktop
+        inputs.llm-agents.packages.${stdenv.hostPlatform.system}.grok-bot
         cloudflared
 
         slack
