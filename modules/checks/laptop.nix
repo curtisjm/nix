@@ -31,7 +31,8 @@ in
         assert persisted "libvirtd" "/var/lib/libvirt";
         assert !lib.hasInfix "pam_fprintd.so" cfg.security.pam.services.login.text;
         assert lib.hasInfix "pam_unix.so" cfg.security.pam.services.login.text;
-        assert !lib.hasInfix "pam_fprintd.so" cfg.security.pam.services.sudo.text;
+        assert lib.hasInfix "pam_fprintd.so" cfg.security.pam.services.sudo.text;
+        assert lib.hasInfix "pam_unix.so" cfg.security.pam.services.sudo.text;
         assert builtins.elem "libvirtd" cfg.users.users.curtis.extraGroups;
         assert builtins.elem "kvm-intel" cfg.boot.kernelModules;
         assert cfg.programs.virt-manager.enable && !libvirt.qemu.runAsRoot;

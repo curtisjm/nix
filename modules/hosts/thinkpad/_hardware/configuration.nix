@@ -37,6 +37,11 @@ in
     enablePam = false;
   };
 
+  security.pam.services.sudo = {
+    fprintAuth = true;
+    rules.auth.fprintd.settings.timeout = 10;
+  };
+
   environment.persistence."/persist".directories = [
     {
       directory = state;
