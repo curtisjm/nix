@@ -4,6 +4,7 @@ let
   defaults = {
     font = "JetBrainsMono Nerd Font";
     size = 12;
+    mode = "dark";
     rounding = 10;
     gaps = 6;
     borderSize = 2;
@@ -48,6 +49,7 @@ family "tokyo-night-moon" (import ./tokyo-night-moon) { }
 // family "catppuccin-mocha" (import ./catppuccin-mocha) { }
 // family "flexoki-dark" (import ./flexoki-dark) { }
 // family "gruvbox-dark" (import ./gruvbox-dark) { }
+// family "hazy-peak" (import ./hazy-peak) { }
 // family "kanagawa-wave" (import ./kanagawa-wave) { }
 // family "nord" (import ./nord) { }
 // family "one-dark" (import ./one-dark) { }

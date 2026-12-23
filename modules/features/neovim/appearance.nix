@@ -39,6 +39,7 @@
             theme.editor
             // {
               inherit (theme.roles) ansi;
+              inherit (theme.appearance) mode;
               transparent = useTerminal && theme.surfaces.ghostty.opacity < 1;
             }
           );

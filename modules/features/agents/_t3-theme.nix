@@ -71,11 +71,11 @@ let
 in
 {
   name = "Fleet";
-  appearance = "dark";
+  appearance = appearance.mode;
   canvas = bg;
   inherit accent;
   css = ''
-    :root.dark {
+    :root[data-theme-id] {
       --radius: ${toString appearance.rounding}px;
       --control-radius: var(--radius);
       --app-scrollbar-thumb: ${border};
@@ -179,6 +179,12 @@ in
       --context-chip-doc-epub: ${chipSecondary};
     }
     [data-thread-item], [data-thread-details-card], [data-slot="badge"], [data-slot="tooltip-popup"] {
+      --color-indigo-600: ${accent};
+      --color-emerald-600: var(--success-foreground);
+      --color-violet-600: ${roles.secondary};
+      --color-red-600: var(--error-foreground);
+      --color-zinc-500: ${mutedText};
+      --color-teal-600: ${accent};
       --color-indigo-300: ${accent};
       --color-emerald-300: var(--success-foreground);
       --color-violet-300: ${roles.secondary};

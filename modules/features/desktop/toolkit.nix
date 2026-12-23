@@ -30,7 +30,7 @@
         dialog_fg = r.fg;
       };
       css = format: roles: lib.concatMapAttrsStringSep "\n" format (colors roles);
-      themeName = id: "fleet-${id}-dark";
+      themeName = id: "fleet-${id}-${config.fleet.theme.themes.${id}.appearance.mode}";
     in
     {
       dconf.settings."org/gnome/desktop/wm/preferences".button-layout = buttonLayout;
@@ -44,10 +44,7 @@
           size = 11;
         };
         gtk3.extraConfig.gtk-decoration-layout = buttonLayout;
-        gtk4.extraConfig = {
-          gtk-decoration-layout = buttonLayout;
-          gtk-interface-color-scheme = "dark";
-        };
+        gtk4.extraConfig.gtk-decoration-layout = buttonLayout;
         gtk4.extraCss = ''
           @import url("file://${config.xdg.stateHome}/fleet/current/gtk4.css");
         '';
@@ -68,7 +65,9 @@
         lib.nameValuePair "themes/${themeName id}/gtk-3.0/gtk.css" {
           # adw-gtk3 uses white text on suggested buttons, even with pale accents.
           text = ''
-            @import url("file://${pkgs.adw-gtk3}/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css");
+            @import url("file://${pkgs.adw-gtk3}/share/themes/adw-gtk3${
+              lib.optionalString (theme.appearance.mode == "dark") "-dark"
+            }/gtk-3.0/gtk.css");
             ${css (key: value: "@define-color ${key}_color ${value};") theme.roles}
             button.suggested-action:not(.flat):not(:disabled) { color: @accent_fg_color; }
           '';

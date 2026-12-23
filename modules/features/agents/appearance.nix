@@ -67,7 +67,7 @@
             {
               "claude.json" = builtins.toJSON {
                 name = "Fleet";
-                base = "dark";
+                base = theme.appearance.mode;
                 overrides = {
                   claude = accent;
                   text = fg;
