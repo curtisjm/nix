@@ -13,6 +13,7 @@
             prepopulate_id = 1;
           };
           session.restore_on_startup = 5; # New Tab page
+          ntp.shortcust_visible = false; # Chromium spells the New Tab shortcuts preference "shortcust".
           extensions.theme.system_theme = 1; # GTK
           helium.browser = {
             layout = 2; # Vertical tabs
