@@ -8,7 +8,7 @@ let
     accent = "#333333";
     secondary = "#505050";
     tertiary = "#575757";
-    error = "#c67777";
+    error = "#873f3f";
     border = "#9a9a9a";
     raised = "#bcbcbc";
     selection = "#aeaeae";
