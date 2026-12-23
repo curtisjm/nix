@@ -23,7 +23,7 @@ published_colors() {
   ' "$published"
 }
 install_catalog "$catalog"
-test "$(fleet-theme list | wc -l)" -eq 10
+test "$(fleet-theme list | wc -l)" -eq 11
 status tokyo-night-moon true primary
 published_colors 222436 82aaff c8d3f5
 sock=$XDG_RUNTIME_DIR/editor
@@ -73,18 +73,33 @@ while read -r id scheme colors; do
       contains("--color-emerald-300: var(--success-foreground)") and
       contains("--chat-composer-contrast-outline: \($accent)")
   ' "$published"
+  if [[ $id == hazy-peak ]]; then
+    published_colors cccccc 333333 474747
+    jq -e '.ansi[7] == "#535353" and .ansi[15] == "#4b4b4b"' "$current/neovim.json"
+    jq -e '.appearance == "light"' "$published"
+    jq -e '.base == "light"' "$current/claude.json"
+    test "$(nvim --headless --server "$sock" --remote-expr '&background')" = light
+  else
+    jq -e '.appearance == "dark"' "$published"
+    test "$(nvim --headless --server "$sock" --remote-expr '&background')" = dark
+  fi
   if [[ $id == nord ]]; then
     published_colors 2e3440 88c0d0 d8dee9
     jq -e '(.css | contains("--radius: 0px")) and .colors.surfaceRaised == "#3b4252" and .colors.input == "#4c566a"' "$published"
   fi
   editor "$scheme" "$colors"
   fleet-theme cycle
-  status "$id" false secondary
+  if [[ $id == hazy-peak ]]; then
+    status "$id" false primary
+  else
+    status "$id" false secondary
+  fi
 done <<'THEMES'
 ayu-dark ayu 0b0e14 bfbdb6 1d2214 ffb454 d95757
 catppuccin-mocha catppuccin-mocha 1e1e2e cdd6f4 364143 89b4fa f38ba8
 flexoki-dark flexoki 100f0f cecdc3 879a39 da702c d14d41
 gruvbox-dark gruvbox 242424 dfdccf 62693e b8bb26 fb4934
+hazy-peak quiet cccccc 474747 b4c4b6 474747 873f3f
 kanagawa-wave kanagawa 1f1f28 dcd7ba 2b3328 7e9cd8 e82424
 nord nord 2e3440 d8dee9 a3be8c 88c0d0 bf616a
 one-dark onedark 282c34 abb2bf 31392b 61afef e86671

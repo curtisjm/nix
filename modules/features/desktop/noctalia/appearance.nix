@@ -27,6 +27,7 @@
         r:
         builtins.toJSON {
           version = 2;
+          # Noctalia requires a dark entry and reuses it when light is absent.
           dark = with r; {
             primary = accent;
             on_primary = bg;
@@ -95,7 +96,7 @@
           {
             "noctalia.toml" = ''
               [theme]
-              mode = "dark"
+              mode = "${appearance.mode}"
               source = "custom"
               custom_palette = "fleet-${name}"
               [shell]
@@ -111,7 +112,10 @@
               margin_ends = ${toString appearance.bar.margin}
               margin_edge = ${toString appearance.bar.margin}
               thickness = ${toString (builtins.floor (appearance.bar.thickness * uiScale + 0.5))}
-              border_width = ${toString appearance.borderSize}
+              border_width = ${toString (appearance.bar.borderSize or appearance.borderSize)}
+              ${lib.concatStringsSep "\n" (
+                lib.mapAttrsToList (key: value: "${key} = ${builtins.toJSON value}") (appearance.bar.widgets or { })
+              )}
               radius = ${toString appearance.rounding}
               capsule_radius = ${toString appearance.rounding}
               background_opacity = ${toString surfaces.bar.opacity}

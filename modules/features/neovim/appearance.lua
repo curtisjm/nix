@@ -5,7 +5,7 @@ local function apply()
   if vim.fn.filereadable(path) == 1 then
     theme = vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
   end
-  vim.o.background = "dark"
+  vim.o.background = theme.mode or "dark"
   if theme.colorscheme == "tokyonight-moon" then
     require("tokyonight.colors").styles.moon = function()
       return vim.tbl_deep_extend("force", require("tokyonight.colors.moon"), theme.palette or {})
@@ -39,6 +39,9 @@ local function apply()
   vim.cmd.colorscheme(theme.colorscheme)
   if theme.colorscheme == "nord" then
     vim.api.nvim_set_hl(0, "Normal", theme.normal)
+  end
+  for name, hl in pairs(theme.highlights or {}) do
+    vim.api.nvim_set_hl(0, name, hl)
   end
   if theme.transparent then
     for _, name in ipairs({

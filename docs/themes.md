@@ -13,6 +13,10 @@ The bar stays on the right of the ThinkPad display and at the top of each extern
 
 Neovim applies the native colorscheme to running editors. T3 Code Desktop on the ThinkPad adopts **Fleet** once. If you choose another theme, press **Ctrl+Alt+A** and select **Fleet** to follow the system again. On the Mac, select **Fleet** manually. The desktop follows the local machine’s palette even when you work on a remote project.
 
+## Hazy Peak
+
+Run `fleet-theme select hazy-peak` for a light desktop with square corners, graphite borders and a centered clock. It follows [hooxoo’s Noctalia example](https://noctalia.dev/_app/immutable/assets/hooxoo.BDx1wjn0.webp). The single wallpaper is a generated recreation, so cycling keeps the same image. Neovim uses its built-in `quiet` colorscheme with matching highlights.
+
 ## Recover from a failed reload
 
 Exit code 3 means the selection succeeded and at least one application failed to reload. Resolve the error printed for that application and run `fleet-theme restore`. This retries all integrations without changing your selection.
