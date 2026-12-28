@@ -6,7 +6,7 @@ All four machines trust the same user. Agents run with Curtis’s account permis
 
 - Nix builds use the sandbox. Only root has explicit daemon trust. Administrative sudo requires authentication.
 - **Docker access grants effective root privileges.** Curtis can run containers without sudo on all three Linux hosts. Keep untrusted code away from the Docker socket. The [Docker decision](adr/0007-system-docker.md) explains why the fleet accepts this tradeoff.
-- The firewall permits SSH on the tailnet interface after peer enrollment. The ThinkPad also permits guest DNS and DHCP on the default libvirt bridge. Docker has separate [port publishing rules](storage.md). Check published ports independently of the host firewall.
+- The firewall permits SSH on the tailnet interface after peer enrollment. Both servers accept T3 Code connections on TCP 3773 through `tailscale0`. T3 pairing is independent of SSH enrollment. The ThinkPad also permits guest DNS and DHCP on the default libvirt bridge. Docker has separate [port publishing rules](storage.md). Check published ports independently of the host firewall.
 - Reading kernel logs directly requires privilege. Use `sudo dmesg` when investigating hardware. The baseline leaves kernel module loading, virtualization and container networking available.
 
 ## MacBook

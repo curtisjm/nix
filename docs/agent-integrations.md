@@ -40,7 +40,9 @@ Enrollment stops if Git uses a custom hooks directory or an existing hook would 
 
 ## Check a server
 
-Both servers start T3 Code and Roborev as user services at boot. Run `systemctl --user status t3code roborev` as Curtis to inspect them. Both listen on loopback. Use an SSH tunnel over the tailnet for remote access. Run `t3 pair` in a private terminal when you need a pairing link.
+Both servers start T3 Code and Roborev as user services at boot. Run `systemctl --user status t3code roborev` as Curtis to inspect them. Roborev stays on loopback. The firewall allows remote T3 Code connections only over Tailscale on TCP 3773.
+
+In a private SSH session on the server, run `t3 auth pairing create --base-url "http://$(hostname -s):3773"`. Use the link in T3 Code on a device connected to the same tailnet. The link expires after five minutes. Use the server’s Tailscale IPv4 address if its hostname does not resolve through MagicDNS.
 
 T3 Code includes OpenCode as an optional provider. The fleet configures no MCP servers for OpenCode.
 

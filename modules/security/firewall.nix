@@ -11,7 +11,9 @@
       };
       interfaces = {
         tailscale0 = closed // {
-          allowedTCPPorts = lib.optional config.services.openssh.enable 22;
+          allowedTCPPorts =
+            lib.optional config.services.openssh.enable 22
+            ++ lib.optional (config.home-manager.users.curtis.programs.t3code.server.enable or false) 3773;
         };
       }
       // lib.optionalAttrs config.virtualisation.libvirtd.enable {
@@ -37,7 +39,7 @@
             && fw.trustedInterfaces == [ "lo" ]
             && builtins.intersectAttrs closed fw == closed
             && fw.interfaces == interfaces;
-          message = "Allow inbound ports only for tailnet SSH and the libvirt guest bridge.";
+          message = "Allow inbound ports only for tailnet SSH, tailnet T3 Code on servers and the libvirt guest bridge.";
         }
       ];
     };

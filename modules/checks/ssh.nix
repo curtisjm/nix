@@ -30,6 +30,10 @@ let
       cfg = fixture host keys { };
       expected = lib.concatStringsSep "\n" (builtins.attrValues (removeAttrs keys [ name ]));
       linux = name != "mbp";
+      t3Ports = lib.optional (lib.elem name [
+        "home-server"
+        "office-server"
+      ]) 3773;
       fw = cfg.networking.firewall;
       daemon = cfg.systemd.services.sshd;
       ts = cfg.systemd.services.tailscaled;
@@ -43,7 +47,7 @@ let
     assert lib.hasInfix "ForwardAgent no" cfg.programs.ssh.extraConfig;
     assert
       if linux then
-        closed.networking.firewall.interfaces.tailscale0.allowedTCPPorts == [ ]
+        closed.networking.firewall.interfaces.tailscale0.allowedTCPPorts == t3Ports
         && cfg.services.openssh.enable
         && !cfg.services.openssh.generateHostKeys
         && !(cfg.systemd.services ? sshd-keygen)
@@ -56,7 +60,7 @@ let
         ) cfg.systemd.mounts
         && builtins.elem "--ssh=false" cfg.services.tailscale.extraSetFlags
         && fw.enable
-        && fw.interfaces.tailscale0.allowedTCPPorts == [ 22 ]
+        && fw.interfaces.tailscale0.allowedTCPPorts == [ 22 ] ++ t3Ports
         && !(builtins.elem 22 fw.allowedTCPPorts)
       else
         !(closed.launchd.daemons ? fleet-sshd || closed.launchd.daemons ? fleet-ssh-serve)
