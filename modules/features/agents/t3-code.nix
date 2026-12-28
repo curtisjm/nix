@@ -73,7 +73,7 @@ in
           ];
         };
         systemd.user.services.t3code.Service = {
-          # Foreground serve prints a one-time pairing URL. Use t3 pair on demand.
+          # Foreground serve prints a one-time pairing URL to stdout.
           StandardOutput = "null";
           StandardError = "journal";
           Environment = [
