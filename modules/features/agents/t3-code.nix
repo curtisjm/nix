@@ -67,7 +67,9 @@ in
           enable = true;
           extraArgs = [
             "--host"
-            "127.0.0.1"
+            "0.0.0.0"
+            "--port"
+            "3773"
           ];
         };
         systemd.user.services.t3code.Service = {
