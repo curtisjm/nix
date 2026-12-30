@@ -40,7 +40,7 @@ For example, to put a browser on workspace 3 of a projector to your right, focus
 
 ## Dock the ThinkPad
 
-Leave the lid open to extend the desktop. With one external display connected, closing the lid gives that display the laptop’s workspaces 1–10 and selects the laptop’s current workspace. Occupied external workspaces stay available through Super+Tab and Super+Shift+Tab with a `+` label. Open the lid to restore separate sets. Without an external display, closing the lid requests suspend.
+Leave the lid open to extend the desktop. With one external display connected, closing the lid gives that display the laptop’s workspaces 1–10 and selects the laptop’s current workspace. Occupied external workspaces stay available through Super+Tab and Super+Shift+Tab with a `+` label. Open the lid to restore separate sets. Without an external display, closing the lid requests suspend. Unplugging the last display with the lid closed keeps the panel off during lock and suspend. Opening the lid restores the panel.
 
 [Display events](../modules/features/desktop/hyprland/displays.lua) control the panel. [Workspace assignments](../modules/features/desktop/hyprland/workspaces.lua) use the monitor description saved in `$XDG_STATE_HOME/hypr-monitors` (default `~/.local/state/hypr-monitors`). Identical displays get separate sets, but their order can change when both reconnect without distinct serials. Check the active screens with `hyprctl monitors` and the lid switch name with `hyprctl devices`.
 

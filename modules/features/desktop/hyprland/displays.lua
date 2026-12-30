@@ -29,7 +29,7 @@ return function(attached, attach, release_workspace_block, external_first)
       end
     end
 
-    local hide = closed and #external > 0
+    local hide = closed and (disabled or #external > 0)
     if panel_name and hide ~= disabled then
       disabled = hide
       if hide and panel and panel.active_workspace then panel_slot = panel.active_workspace.id end
