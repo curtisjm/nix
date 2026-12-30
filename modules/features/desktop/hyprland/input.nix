@@ -11,10 +11,17 @@
         clickfinger_behavior = true;
       };
     };
-    device = {
-      name = "tpps/2-elan-trackpoint";
-      accel_profile = "flat";
-      sensitivity = -0.25;
-    };
+    device = [
+      {
+        name = "tpps/2-elan-trackpoint";
+        accel_profile = "flat";
+        sensitivity = -0.25;
+      }
+      {
+        name = "keychron-keychron-ultra-link-8k";
+        accel_profile = "flat";
+        sensitivity = -0.2;
+      }
+    ];
   };
 }

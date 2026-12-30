@@ -7,6 +7,12 @@
       scale = "2";
     }
     {
+      output = "desc:Dell Inc. DELL S3425DW";
+      mode = "3440x1440@120";
+      position = "auto";
+      scale = "1.1";
+    }
+    {
       output = "";
       mode = "preferred";
       position = "auto";
