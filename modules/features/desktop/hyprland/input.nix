@@ -20,7 +20,7 @@
       {
         name = "keychron-keychron-ultra-link-8k";
         accel_profile = "flat";
-        sensitivity = -0.2;
+        sensitivity = -0.15;
       }
     ];
   };
