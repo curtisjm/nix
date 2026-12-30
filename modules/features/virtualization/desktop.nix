@@ -1,3 +1,4 @@
+{ self, ... }:
 let
   state = "/var/lib/libvirt";
   mounts = [
@@ -13,6 +14,7 @@ in
   flake.modules.nixos.desktop-virtualization =
     { pkgs, ... }:
     {
+      imports = [ self.modules.nixos.libvirt-credential ];
       virtualisation.libvirtd = {
         enable = true;
         sshProxy = false;
@@ -26,17 +28,22 @@ in
       programs.dconf.enable = true;
 
       environment.persistence."/persist".directories = [ state ];
-      systemd.services.libvirtd.unitConfig = dependencies;
-      systemd.services.libvirtd-config = {
-        unitConfig = dependencies;
-        serviceConfig.WorkingDirectory = state;
-        # NixOS copies the default NAT network here before libvirtd starts.
-        postStart = ''
-          cd qemu/networks
-          test -s default.xml
-          mkdir -p autostart
-          ln -sfn ../default.xml autostart/default.xml
-        '';
+      systemd.services = {
+        virt-secret-init-encryption.unitConfig.RequiresMountsFor = "/var/lib/systemd/credential.secret";
+        libvirtd.unitConfig = dependencies // {
+          RequiresMountsFor = mounts ++ [ "/var/lib/systemd/credential.secret" ];
+        };
+        libvirtd-config = {
+          unitConfig = dependencies;
+          serviceConfig.WorkingDirectory = state;
+          # NixOS copies the default NAT network here before libvirtd starts.
+          postStart = ''
+            cd qemu/networks
+            test -s default.xml
+            mkdir -p autostart
+            ln -sfn ../default.xml autostart/default.xml
+          '';
+        };
       };
     };
 }

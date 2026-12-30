@@ -30,6 +30,7 @@ in
             inputs.impermanence.nixosModules.impermanence
             nixos.impermanence
             nixos.root-rotation
+            nixos.libvirt-credential
             nixos.secure-boot
             nixos.storage-monitoring
             nixos.temporary-storage
@@ -113,6 +114,8 @@ in
               machine.succeed(f"test $(findmnt -n -M {directory} -o FSTYPE) = btrfs")
           identity = machine.succeed("cat /etc/machine-id").strip()
           assert len(identity) == 32
+          machine.succeed("systemctl start var-lib-systemd-credential.secret.mount",
+                          "echo test | systemd-creds encrypt --with-key=host - /persist/test.cred")
 
           with subtest("tmpfiles spares the active job and reaps abandoned jobs"):
               machine.succeed("mkdir /scratch/jobs/stale; echo d /scratch/jobs 1777 root root 0 >/run/clean.conf")
@@ -155,6 +158,8 @@ in
               machine.wait_for_unit("multi-user.target")
               machine.succeed("test ! -e /discard-me", f"ls {markers}")
               assert identity == machine.succeed("cat /etc/machine-id").strip()
+              machine.succeed("systemctl start var-lib-systemd-credential.secret.mount",
+                              "systemd-creds decrypt /persist/test.cred - | grep -qx test")
 
           with subtest("the original key signs a second entry after root rotation"):
               machine.succeed(f"{verify}/Linux/nixos-generation-1-*.efi",
