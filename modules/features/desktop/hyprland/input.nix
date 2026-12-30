@@ -21,6 +21,7 @@
         name = "keychron-keychron-ultra-link-8k";
         accel_profile = "flat";
         sensitivity = -0.15;
+        scroll_factor = 1.5;
       }
     ];
   };
