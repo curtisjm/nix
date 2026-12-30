@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, lib, ... }:
 let
   state = "/var/lib/libvirt";
   mounts = [
@@ -29,6 +29,8 @@ in
 
       environment.persistence."/persist".directories = [ state ];
       systemd.services = {
+        libvirtd.wantedBy = lib.mkForce [ ];
+        libvirt-guests.wantedBy = lib.mkForce [ "libvirtd.service" ];
         virt-secret-init-encryption.unitConfig.RequiresMountsFor = "/var/lib/systemd/credential.secret";
         libvirtd.unitConfig = dependencies // {
           RequiresMountsFor = mounts ++ [ "/var/lib/systemd/credential.secret" ];
