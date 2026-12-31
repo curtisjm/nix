@@ -1,6 +1,8 @@
 {
   flake.modules.homeManager.noctalia.programs.noctalia.settings = {
     shell.launcher = {
+      layout = "simple";
+      categories = false;
       app_grid = false;
       providers = {
         windows.global = true;
