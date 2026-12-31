@@ -1,32 +1,24 @@
-let
-  endWidgets = network: [
-    "privacy"
-    "tray"
-    "notifications"
-    network
-    "volume"
-    "battery"
-    "control-center"
-  ];
-in
 {
   flake.modules.homeManager.noctalia.programs.noctalia.settings = {
     bar = {
       order = [ "main" ];
       main = {
-        position = "top";
+        position = "right";
         reserve_space = true;
         start = [
           "launcher"
           "workspaces"
         ];
         center = [ "clock" ];
-        end = endWidgets "network";
-        monitor.internal = {
-          match = "eDP-1";
-          position = "right";
-          end = endWidgets "network-icon";
-        };
+        end = [
+          "privacy"
+          "tray"
+          "notifications"
+          "network-icon"
+          "volume"
+          "battery"
+          "control-center"
+        ];
       };
     };
     widget = {

@@ -3,14 +3,14 @@
     {
       output = "eDP-1";
       mode = "2880x1800@120";
-      position = "auto";
+      position = "0x0";
       scale = "2";
     }
     {
       output = "desc:Dell Inc. DELL S3425DW";
       mode = "3440x1440@120";
-      position = "auto";
-      scale = "1.0666667";
+      position = "auto-center-up";
+      scale = "1.25";
     }
     {
       output = "";
