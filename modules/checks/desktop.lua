@@ -91,45 +91,50 @@ assert(press("SUPER+1") == nil)
 current = { name = "mirror" }
 assert(press("SUPER+SHIFT+1") == nil)
 local panel, external = connect("eDP-1", "panel"), connect("DP-1", "desk")
-current = external
+current = panel
 for i = 1, 10 do
   local key = tostring(i % 10)
   press("SUPER+" .. key)
-  assert(current == external and current.active_workspace.id == 10+i)
+  assert(current == panel and current.active_workspace.id == 10+i)
   assert(current.active_workspace.name == tostring(i))
-  assert(panel.active_workspace.id == 1)
+  assert(external.active_workspace.id == 1)
   local send = press("SUPER+SHIFT+" .. key)
   assert(send.args.workspace == 10+i and send.args.follow == false)
   local move = press("SUPER+SHIFT+ALT+" .. key)
   assert(move.args.workspace == 10+i and move.args.follow)
 end
 current = panel
+press("SUPER+1")
 assert(press("SUPER+grave").args == "dropdown")
 hooks["workspace.special_active"]({ addressable_name = "special:dropdown", is_empty = true })
 assert(last:match("^ghostty "))
 press("SUPER+ALT+L")
-assert(spaces[1].tiled_layout == "master")
+assert(spaces[11].tiled_layout == "master")
 press("SUPER+SHIFT+ALT+L")
-assert(spaces[1].tiled_layout == "dwindle")
+assert(spaces[11].tiled_layout == "dwindle")
 assert(press("SUPER+CTRL+SHIFT+right").args.monitor == "DP-1")
-local moved = spaces[1]
+local moved = spaces[11]
 moved.is_empty = false
 press("SUPER+ALT+SHIFT+right")
-assert(current == external and moved == spaces[11])
+assert(current == external and moved == spaces[1])
 disconnect(external, panel)
-assert(moved.name == "+1" and moved.persistent == false)
+assert(moved.monitor == panel and moved.name == "1")
 local dock = connect("DP-4", "desk")
 assert(moved.monitor == dock and moved.name == "1")
 disconnect(dock, panel)
 local anonymous = connect("DP-2", "")
-local remembered = anonymous.active_workspace.id
+local remembered = panel.active_workspace.id
 disconnect(anonymous, panel)
-assert(connect("DP-3", "").active_workspace.id == remembered, "connector changed assignment")
+connect("DP-3", "")
+assert(panel.active_workspace.id == remembered, "connector changed assignment")
 disconnect(screens["DP-3"], panel)
 local a, b = connect("DP-5", "0000"), connect("DP-6", "0000")
-assert(a.active_workspace.id ~= b.active_workspace.id, "duplicate serial shared a block")
+assert(a.active_workspace.id == 1 and b.active_workspace.id > 10)
+assert(panel.active_workspace.id ~= b.active_workspace.id, "duplicate serial shared a block")
 disconnect(a, panel)
+assert(spaces[1].monitor == b and b.active_workspace.id == 1)
 disconnect(b, panel)
+assert(spaces[1].monitor == panel)
 
 press("switch:on:Lid Switch")
 assert(not panel_disabled, "lid disabled the only screen")
@@ -138,19 +143,24 @@ current = panel
 press("SUPER+3")
 spaces[3].is_empty = false
 local desk = connect("DP-1", "desk")
-assert(panel.active_workspace.id == 3 and desk.active_workspace.id == 11)
+assert(panel.active_workspace.id == 11 and desk.active_workspace.id == 3)
+assert(spaces[3].monitor == desk and spaces[3].name == "3")
+for i = 1, 10 do
+  assert(spaces[i].monitor == desk and spaces[i+10].monitor == panel)
+end
+spaces[11].is_empty = false
 press("switch:on:Lid Switch")
 assert(panel_disabled)
 disconnect(panel, desk)
 current = desk
-assert(desk.active_workspace.id == 3 and moved.name == "+1")
+assert(desk.active_workspace.id == 3 and spaces[11].name == "+1")
 press("SUPER+4")
 assert(desk.active_workspace.id == 4)
 press("switch:off:Lid Switch")
 assert(not panel_disabled)
 panel = connect("eDP-1", "panel")
-assert(spaces[3].monitor == panel and moved.monitor == desk and moved.name == "1")
-assert(panel.active_workspace.id == 4 and desk.active_workspace.id == 11)
+assert(spaces[3].monitor == desk and spaces[11].monitor == panel and spaces[11].name == "1")
+assert(desk.active_workspace.id == 4 and panel.active_workspace.id == 11)
 press("switch:on:Lid Switch")
 disconnect(panel, desk)
 disconnect(desk, nil)
@@ -170,5 +180,5 @@ panel_name = "eDP-2"
 panel = connect(panel_name, "panel")
 connect("HDMI-A-1", "projector")
 press("switch:on:Lid Switch")
-assert(panel_disabled and panel.active_workspace.id == 1)
+assert(panel_disabled and screens["HDMI-A-1"].active_workspace.id == 1)
 print(count .. " unique shortcuts, split displays, lid handoff and redock passed")

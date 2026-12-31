@@ -11,7 +11,7 @@ local function lid_closed()
 end
 
 return function(attached, attach, release_workspace_block, external_first)
-  local panel_slot, desk_slot, panel_name
+  local panel_name
   local closed, disabled = lid_closed(), false
   for _, m in ipairs(hl.get_monitors({ all = true })) do
     if m.name:match("^eDP") then panel_name = m.name end
@@ -32,36 +32,35 @@ return function(attached, attach, release_workspace_block, external_first)
     local hide = closed and (disabled or #external > 0)
     if panel_name and hide ~= disabled then
       disabled = hide
-      if hide and panel and panel.active_workspace then panel_slot = panel.active_workspace.id end
       -- Hyprland 0.57.2 hlMonitor copies the existing output rule before applying fields (LuaBindingsConfigRules.cpp).
       hl.monitor({ output = panel_name, disabled = hide })
     end
 
-    local desk = #external == 1 and external[1]
-    if desk and not panel and not hide and attached[desk.name] == 1 then return end
-    if desk and not panel and hide then
-      if attached[desk.name] ~= 1 then
-        desk_slot = desk.active_workspace and desk.active_workspace.id
-        release_workspace_block(desk)
-        attach(desk, 1, panel_slot)
-        panel_slot = nil
+    local desk = external[1]
+    for _, m in ipairs(external) do
+      if attached[m.name] == 1 then desk = m end
+    end
+
+    if not desk then
+      if panel and attached[panel.name] ~= 1 then
+        release_workspace_block(panel)
+        attach(panel, 1)
       end
       return
     end
 
-    for _, m in ipairs(external) do
-      if attached[m.name] == 1 then
-        panel_slot = m.active_workspace and m.active_workspace.id
-        release_workspace_block(m)
-      end
-      if not attached[m.name] then
-        attach(m, external_first(m), desk_slot)
-        desk_slot = nil
-      end
+    local handoff = attached[desk.name] ~= 1
+    local active = panel and panel.active_workspace and panel.active_workspace.id
+    if handoff then
+      if panel then release_workspace_block(panel) end
+      release_workspace_block(desk)
     end
-    if panel and not attached[panel.name] then
-      attach(panel, 1, panel_slot)
-      panel_slot = nil
+    if panel and not hide and not attached[panel.name] then
+      attach(panel, external_first(desk))
+    end
+    if handoff then attach(desk, 1, active) end
+    for _, m in ipairs(external) do
+      if not attached[m.name] then attach(m, external_first(m)) end
     end
   end
 
