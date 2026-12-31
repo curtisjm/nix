@@ -50,6 +50,7 @@ return function(attached, attach, release_workspace_block, external_first)
     end
 
     local handoff = attached[desk.name] ~= 1
+    local follow = handoff and panel and attached[panel.name] == 1
     local active = panel and panel.active_workspace and panel.active_workspace.id
     if handoff then
       if panel then release_workspace_block(panel) end
@@ -59,6 +60,7 @@ return function(attached, attach, release_workspace_block, external_first)
       attach(panel, external_first(desk))
     end
     if handoff then attach(desk, 1, active) end
+    if follow then hl.dispatch(hl.dsp.focus({ monitor = desk.name })) end
     for _, m in ipairs(external) do
       if not attached[m.name] then attach(m, external_first(m)) end
     end

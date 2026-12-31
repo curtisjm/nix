@@ -24,6 +24,8 @@ local function dispatch(action)
     spaces[opts.workspace].name = opts.name
   elseif action.name == "workspace.move" then
     spaces[opts.workspace].monitor = screens[opts.monitor]
+  elseif action.name == "focus" and opts.monitor then
+    current = assert(screens[opts.monitor])
   elseif action.name == "focus" and type(opts.workspace) == "number" then
     local ws = assert(spaces[opts.workspace])
     current = ws.monitor
@@ -128,7 +130,10 @@ disconnect(anonymous, panel)
 connect("DP-3", "")
 assert(panel.active_workspace.id == remembered, "connector changed assignment")
 disconnect(screens["DP-3"], panel)
-local a, b = connect("DP-5", "0000"), connect("DP-6", "0000")
+local a = connect("DP-5", "0000")
+current = panel
+local b = connect("DP-6", "0000")
+assert(current == panel, "second external screen stole focus")
 assert(a.active_workspace.id == 1 and b.active_workspace.id > 10)
 assert(panel.active_workspace.id ~= b.active_workspace.id, "duplicate serial shared a block")
 disconnect(a, panel)
@@ -143,6 +148,7 @@ current = panel
 press("SUPER+3")
 spaces[3].is_empty = false
 local desk = connect("DP-1", "desk")
+assert(current == desk and current.active_workspace == spaces[3], "focus stayed behind on dock")
 assert(panel.active_workspace.id == 11 and desk.active_workspace.id == 3)
 assert(spaces[3].monitor == desk and spaces[3].name == "3")
 for i = 1, 10 do
@@ -152,7 +158,7 @@ spaces[11].is_empty = false
 press("switch:on:Lid Switch")
 assert(panel_disabled)
 disconnect(panel, desk)
-current = desk
+assert(current == desk)
 assert(desk.active_workspace.id == 3 and spaces[11].name == "+1")
 press("SUPER+4")
 assert(desk.active_workspace.id == 4)
@@ -160,7 +166,7 @@ press("switch:off:Lid Switch")
 assert(not panel_disabled)
 panel = connect("eDP-1", "panel")
 assert(spaces[3].monitor == desk and spaces[11].monitor == panel and spaces[11].name == "1")
-assert(desk.active_workspace.id == 4 and panel.active_workspace.id == 11)
+assert(current == desk and desk.active_workspace.id == 4 and panel.active_workspace.id == 11)
 press("switch:on:Lid Switch")
 disconnect(panel, desk)
 disconnect(desk, nil)

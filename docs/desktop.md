@@ -40,7 +40,7 @@ For example, to put a browser on workspace 3 of a projector to your right, focus
 
 ## Dock the ThinkPad
 
-Connecting the first external display moves the laptop’s workspaces 1–10 to it. If you were on workspace 3, the external display opens on workspace 3 with the same windows. The laptop gets a separate set numbered 1–10. Closing and reopening the lid leaves the external desktop in place. Occupied workspaces from a disconnected screen remain accessible through Super+Tab and Super+Shift+Tab with a `+` label.
+Connecting the first external display moves the laptop’s workspaces 1–10 to it. If you were on workspace 3, keyboard focus follows workspace 3 and its windows onto the external display. The laptop gets a separate set numbered 1–10. Closing and reopening the lid leaves the external desktop in place. Occupied workspaces from a disconnected screen remain accessible through Super+Tab and Super+Shift+Tab with a `+` label.
 
 Unplugging the last external display returns the main set to the laptop. With the lid closed, the panel stays off during lock and suspend until you reopen it. Closing the lid without an external display requests suspend.
 
