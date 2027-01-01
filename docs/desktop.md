@@ -26,7 +26,7 @@ If a saved Noctalia preference overrides the selected theme, check the effective
 
 Hold Super and use H, J, K or L to focus left, down, up or right. Add Shift to move the window or Ctrl to resize it. Super+Alt+L cycles through dwindle, master and scrolling layouts on the current workspace.
 
-Focus a window and press Super+P to pin it in the bottom-right corner across workspaces on that monitor. Leave fullscreen first. Super+left-drag moves it and Super+right-drag resizes it. Focus it and press Super+P again to unpin it on the current workspace. For video without browser controls, use the browser’s picture-in-picture button first.
+Focus a window and press Super+P to pin it in the bottom-right corner across workspaces on that monitor. After pinning or switching workspaces, focus returns to the most recently used unpinned window there, if available. Leave fullscreen first. Super+left-drag moves it and Super+right-drag resizes it. Focus it and press Super+P again to unpin it on the current workspace. For video without browser controls, use the browser’s picture-in-picture button first.
 
 Each monitor has ten numbered workspaces. Super+1 through Super+0 select a workspace on the focused monitor. Press Super+Shift+number to send the window and stay on the current workspace. Add Alt to follow the window. Super+Ctrl+Tab returns to the last workspace on that monitor.
 
