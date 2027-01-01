@@ -18,6 +18,7 @@
       "bindings.capture" = builtins.readFile ./bindings/capture.lua;
       "bindings.media" = builtins.readFile ./bindings/media.lua;
       "bindings.navigation" = builtins.readFile ./bindings/navigation.lua;
+      "bindings.pin" = builtins.readFile ./bindings/pin.lua;
       "bindings.utilities" = builtins.readFile ./bindings/utilities.lua;
       "bindings.workspaces" = builtins.readFile ./bindings/workspaces.lua;
     };
